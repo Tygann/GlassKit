@@ -1,66 +1,59 @@
 # GlassKit
 
-Framework-independent web Liquid Glass components for Tyler Keegan's websites and applications. The kit owns the native host geometry, accessibility semantics, optical effect, padding, state and menu interaction. Consumers provide their domain labels, icons and callbacks.
+One thin, framework-independent dependency boundary for the **actual** Moerat Liquid Glass upstream kit. The package re-exports the upstream JavaScript and React APIs without custom components, renderer, optics, CSS fallback, shape, padding or sizing changes. The upstream renderer handles genuine WebGL2 when supported and its own fallback elsewhere.
 
-## Component inventory
+**Version 0.2.0 candidate**: [exact upstream commit ba3c57d7](https://github.com/unzoid/liquid-glass/tree/ba3c57d7cc22e361617f862bff1e3144247c3696). The public npm `@moerat/liquid-glass@0.1.0` is an older distribution with a different API. We pin the built artifact of the reviewed commit instead; see [provenance](THIRD_PARTY.md). No package is published to npm. Use the exact reviewed GlassKit Git commit in each consumer's lockfile, not a floating branch. The upstream tarball is a local, integrity-locked dependency bundled during packaging so installing the pinned Git package never silently resolves the older npm release.
 
-| Component | Availability |
-|---|---|
-| Primary button | System blue; optional Ocean semantic tint, icon and label |
-| Neutral, icon-only, download | Shared 44/4/36 sizing, native button, optical material |
-| Button states | Disabled, loading, pressed, focus and active |
-| Action menu | Grouped actions and disabled rows |
-| Picker | Grouped radio choices and explicit selected checkmarks |
-| Header | Neutral layout host; dedicated header optical family not included yet |
+The earlier GlassKit v0.1 baked implementation is preserved at exact Git commit `3ae2c983bd1f5bdecbb50e98c6902aef8c427ade`. This is a breaking replacement: retire its former factories and CSS only in a separately reviewed consumer migration.
 
-Synthetic gallery, rendered from the actual package fixture (no app or user images):
+## React 19 and later
 
-| Light | Dark |
-|---|---|
-| ![Light controls](docs/previews/light-components.png) | ![Dark controls](docs/previews/dark-components.png) |
-| ![Light picker](docs/previews/light-picker.png) | ![Dark picker](docs/previews/dark-picker.png) |
-| ![Light menu](docs/previews/light-menu.png) | ![Dark menu](docs/previews/dark-menu.png) |
+```tsx
+import {GlassScene, GlassButton, GlassSurface} from '@tygann/glasskit/react';
 
-Run `npm run previews` to regenerate these screenshots from local Chromium. The screenshot script never accesses external websites or app data.
-
-## Use from a pinned release
-
-Use the exact reviewed Git commit (or immutable, checksum-verified release artifact) in each consumer's dependency lock, never a floating latest tag or a third-party CDN. Build-time copy the package's `src/` tree and `licenses/` to the consumer's same-origin static asset route; retain relative paths, so the module and stylesheet resolve the bundled checked WebP images. Serving must preserve the consumer's normal CSP/auth/cache rules. The package has no runtime dependencies.
-
-```js
-import {createButton, createMenu, createHeader, setupMaterials} from './glasskit/index.mjs';
-
-const material = setupMaterials(document.documentElement);
-await material.setTheme('light'); // actual product theme is supplied by the consumer
-const save = createButton({role:'primary', label:'Save', onPress:saveChanges});
-const settings = createButton({role:'icon', accessibleLabel:'Settings', icon:settingsSvg, onPress:openSettings});
-const view = createMenu({
-  label:'View: Website · iPhone · Dark',
-  triggerLabel:'Website · iPhone · Dark',
-  groups:[
-    {id:'destination', label:'Destination', radio:true, selected:'website', items:[{id:'website',label:'Website'},{id:'store',label:'App Store'}]}
-  ],
-  onSelect:(group,id)=>{ // consumer validates and updates its actual state
-    view.setSelection(group,id);
-    view.setTrigger({label:id, accessibleLabel:'View: '+id});
-  }
-});
-document.body.append(createHeader({label:'Toolbar',leading:[settings.element,view.element],trailing:[save.element]}));
-save.setState({busy:true});
+export function App() {
+  return <GlassScene appearance="auto">
+    <main>Your actual page or scoped backdrop</main>
+    <GlassSurface radius="capsule" floating>
+      <GlassButton onClick={() => {/* perform your application's action */}}>Save</GlassButton>
+    </GlassSurface>
+  </GlassScene>;
+}
 ```
 
-Load `src/styles.css` from the same packaged tree. `Button` is a real HTML button (default type button, optional submit/reset). Roles: primary, neutral, icon, download. The default semantics include accessible name, explicit disabled/busy/pressed state, native click/keyboard, an inline 36px content slot within a 44px control and 4px padding, stable busy geometry, preserved intrinsic icon/image canvas, visible focus, and passive optical fallback. No app data or mutation is owned by GlassKit; `onPress` is called only for a native enabled button. The consumer must make a real operation's busy/disabled transition immediately and own result, error, confirmation, retry/idempotency.
+React and React DOM are optional peers for the package; the React entry needs both at 19+. No additional CSS import is required: upstream injects its own CSS. The vanilla entry does not import React.
 
-Menu groups support ordinary actions and radio items, one selected value per radio group; keyboard arrows/Home/End/Escape, outside click, focus restoration and native disabled rows. Menus align inside the viewport, open above when below-space is insufficient, and scroll vertically with all rows keyboard-reachable. `setSelection` only changes visible UI after consumer confirms the choice, not its application state. Destroy controllers on component teardown. `createHeader` owns spacing and grouped layout; initial neutral fallback surface is intentional pending a separately reviewed full header material family. Consumer-specific nav, menus, branding, role-specific host geometry, capture/delivery or account workflows remain in the app.
+## Native DOM / existing static or non-React site
 
-Material only enhances after the exact theme faces decode successfully. Failed/slow/offline images and reduced-transparency/high-contrast/forced-colors preferences preserve a readable native fallback; reduced motion stops the spinner animation. The component factories require JavaScript; a consumer that needs a no-JavaScript experience should supply native markup and an equivalent navigation/form fallback. The material never replaces a native control or adds an old backing/shadow after its genuine face is ready. Static baked material is not live refraction. The package never samples DOM, maps, screenshots, or user content at runtime.
+```js
+import {createGlassScene} from '@tygann/glasskit';
 
-## Development
+const root = document.querySelector('main');
+const button = root.querySelector('button');
+const scene = createGlassScene({root, appearance:'auto', telemetry:false});
+const surface = scene.addSurface(button,{radius:'capsule',material:'regular'});
 
-Node 24; `npm ci`, `npm test`, `npx playwright install --with-deps chromium webkit`, `npm run test:browser`. The checked lockfile pins the exact development dependency graph. On a constrained local runner only, `CHROMIUM_PATH` and `WEBKIT_PATH` may specify compatible installed browser binaries; CI uses Playwright's pinned default builds. `npm run bake` runs the pinned upstream optical engine on isolated synthetic geometry, writes a temporary candidate only. Review manifest, exact decoded-pixel hashes, source pin and contrast/geometry before promoting new baked art. No live app or API is touched by tests.
+// On view teardown:
+surface.remove();
+scene.destroy();
+```
 
-See [THIRD_PARTY.md](THIRD_PARTY.md). First-party code is not automatically MIT licensed; upstream notices are preserved.
+The native DOM API adds genuine glass to the existing element; consumer owns its native semantics, events and state. It is not a vanilla port of every React widget. For complex stock React widgets, use a small React 19 island or host component with a scoped `GlassScene` wrapping the intended local backdrop and controls. No site-wide conversion to React is required. On static pages, pre-bundle the island or vanilla entry into the site's existing same-origin asset pipeline. Do not load a floating external CDN. Preserve each site's auth/CSP/route/cache rules, and have explicit real deployment approval. Upstream uses an inlined blob worker, injected stylesheet, and local SVG/bitmap capture; strict CSP needs precise fixture proof and separate policy review, not blanket relaxing or disabled protections. Never include unrelated/private account or screenshot content in a capture root.
 
-### Primary tint
+## Supported components
 
-`createButton({role:'primary',tint:'app-brand',label:'Save'})` uses the same host, sizing, semantics and material recipe as the system-blue primary. Generate the named semantic tint's two genuine shader faces at build time, verify white-label contrast of both the fallback token and actual painted center, then register with `buildTint`. Its returned rules are generated package CSS, not handwritten consumer styles. Include the verified face files in the package's static asset tree, and call `setupMaterials(root,{tints:['app-brand']})` to decode them; failed optional faces retain the safe system-blue optical face and app's validated fallback color. Unknown tint names use default; invalid names are rejected. No arbitrary runtime color CSS or separate per-brand component/optics implementations. The v0.1 candidate includes the approved system-blue and one optional generic Ocean tint (same original approved synthetic baked public asset, no app screenshot), illustrating the identical component API. App-specific tint registration and its exact browser contrast proof belong to each next consumer integration.
+Use the original [upstream API and demos](https://moerat.dev/liquid-glass). Foundations: scene, surface, group, morph, highlight. Controls: button, switch, slider, segmented, page control, color picker. Bars: toolbar and tab bar. Overlays: menu/context menu/submenu, select, popover, dialog, action sheet, callout. Fields: search, composer and notice. The upstream package does not offer a dedicated standalone Card, generalized Input, Toast manager or hover-reveal component; use its existing surface, notice or supported controls as suitable, rather than recreating them inside this package. Ordinary app state, loading/retry, business actions, privacy, confirmation and validation continue to belong to each consumer.
+
+## Verify
+
+```sh
+npm ci
+npm test
+npm run build
+npx playwright install --with-deps chromium webkit
+npm run test:browser
+```
+
+The browser fixture bundles the actual pinned package and exercises the reviewed stock component gallery plus vanilla engine lifecycle with local fictional data, keyboard, mobile/landscape, dark/light and reduced motion. Its local-only diagnostic explicitly distinguishes genuine entered renderer surfaces from the upstream fallback. Chromium and compatible local WPE use their actual host engine; a Linux software WPE fallback is not a claim about physical Safari. Tyler independently verified the pure upstream source preview on desktop Firefox and physical iPhone Safari with its genuine indicator. That physical proof is for the preview, not every consumer or this separately packaged artifact.
+
+See [third-party notice](THIRD_PARTY.md) and [MIT license](licenses/moerat-MIT.txt). First-party copyright Tyler Keegan; public source, not an additional first-party license grant.
