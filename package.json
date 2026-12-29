@@ -1,6 +1,6 @@
 {
   "name": "@tygann/glasskit",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -12,6 +12,10 @@
     "./react": {
       "types": "./src/react.d.mts",
       "import": "./src/react.mjs"
+    },
+    "./theme": {
+      "types": "./src/theme.d.mts",
+      "import": "./src/theme.mjs"
     }
   },
   "files": [
@@ -41,7 +45,7 @@
   "scripts": {
     "test": "node --test test/imports.test.mjs",
     "build": "vite build demo --config demo/vite.config.mjs",
-    "test:browser": "node --test test/browser.test.mjs"
+    "test:browser": "node --test --test-concurrency=1 test/browser.test.mjs test/theme-browser.test.mjs"
   },
   "devDependencies": {
     "react": "19.3.1",

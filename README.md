@@ -1,8 +1,8 @@
 # GlassKit
 
-One thin, framework-independent dependency boundary for the **actual** Moerat Liquid Glass upstream kit. The package re-exports the upstream JavaScript and React APIs without custom components, renderer, optics, CSS fallback, shape, padding or sizing changes. The upstream renderer handles genuine WebGL2 when supported and its own fallback elsewhere.
+One thin, framework-independent dependency boundary for the **actual** Moerat Liquid Glass upstream kit. The package re-exports the upstream JavaScript and React APIs without custom components, renderer, optics, CSS fallback, or changes to the upstream defaults. An explicit, opt-in shared product-control sizing context uses only upstream documented custom properties. The upstream renderer handles genuine WebGL2 when supported and its own fallback elsewhere.
 
-**Version 0.2.0 candidate**: [exact upstream commit ba3c57d7](https://github.com/unzoid/liquid-glass/tree/ba3c57d7cc22e361617f862bff1e3144247c3696). The public npm `@moerat/liquid-glass@0.1.0` is an older distribution with a different API. We pin the built artifact of the reviewed commit instead; see [provenance](THIRD_PARTY.md). No package is published to npm. Use the exact reviewed GlassKit Git commit in each consumer's lockfile, not a floating branch. The upstream tarball is a local, integrity-locked dependency bundled during packaging so installing the pinned Git package never silently resolves the older npm release.
+**Version 0.2.1**: [exact upstream commit ba3c57d7](https://github.com/unzoid/liquid-glass/tree/ba3c57d7cc22e361617f862bff1e3144247c3696). The public npm `@moerat/liquid-glass@0.1.0` is an older distribution with a different API. We pin the built artifact of the reviewed commit instead; see [provenance](THIRD_PARTY.md). No package is published to npm. Use the exact reviewed GlassKit Git commit in each consumer's lockfile, not a floating branch. The upstream tarball is a local, integrity-locked dependency bundled during packaging so installing the pinned Git package never silently resolves the older npm release.
 
 The earlier GlassKit v0.1 baked implementation is preserved at exact Git commit `3ae2c983bd1f5bdecbb50e98c6902aef8c427ade`. This is a breaking replacement: retire its former factories and CSS only in a separately reviewed consumer migration.
 
@@ -22,6 +22,28 @@ export function App() {
 ```
 
 React and React DOM are optional peers for the package; the React entry needs both at 19+. No additional CSS import is required: upstream injects its own CSS. The vanilla entry does not import React.
+
+## Optional shared product-control context
+
+For normal touch-friendly controls across product websites and applications, import the shared preset once in the root that contains all controls, including any portaled menus:
+
+```js
+import {applyGlassControlTheme} from '@tygann/glasskit/theme';
+
+applyGlassControlTheme(document.documentElement);
+```
+
+The preset is opt-in; importing the vanilla or React API alone does not change stock defaults. It uses the [upstream documented styling variables](https://github.com/unzoid/liquid-glass/blob/ba3c57d7cc22e361617f862bff1e3144247c3696/packages/liquid-glass/README.md#styling):
+
+| Variable | Shared context | Reason |
+| --- | --- | --- |
+| `--lg-button-height` | `44px` | Accessible touch-friendly minimum |
+| `--lg-button-padding` | `14px` | Upstream toolbar example’s horizontal padding |
+| `--lg-toolbar-item-size` | `44px` | Upstream phone Music example’s toolbar item sizing |
+| `--lg-toolbar-padding` | `0px` | Match the phone example’s 44px outer toolbar without item overflow |
+| `--lg-segment-height` | `44px` | Each segmented option has the same touch-friendly height |
+
+For consumer-owned toolbar SVG artwork, the same subpath exports `glassToolbarGlyphSize` (23 CSS px), matching the upstream phone Music example. Pass it to the SVG’s own width and height style, rather than overriding stock internals. Default radii, gaps, motion, menus, material, renderer, and native control behavior stay unchanged. The stock menu row is already 44px; we do not alter it. The `glassControlTheme` exported from the same subpath is a frozen map for integrations that need to apply the shared supported variables through their own root-style mechanism. Do not recreate or override these dimensions site-by-site. The original stock demo remains unmodified, and v0.2.0 remains available as a rollback.
 
 ## Native DOM / existing static or non-React site
 

@@ -20,3 +20,21 @@ test('exact pinned upstream artifact integrity and license, no first-party rende
  assert.equal(fs.readFileSync(new URL('../src/index.mjs',import.meta.url),'utf8').trim(),"export * from '@moerat/liquid-glass';");
  assert.equal(fs.readFileSync(new URL('../src/react.mjs',import.meta.url),'utf8').trim(),"export * from '@moerat/liquid-glass/react';");
 });
+
+
+test('opt-in shared control theme is immutable, explicit, and preserves unrelated inline styles',async()=>{
+ const original=Object.keys(vanilla);
+ const {glassControlTheme,applyGlassControlTheme,glassToolbarGlyphSize}=await import('@tygann/glasskit/theme');
+ assert.deepEqual(glassControlTheme,{
+  '--lg-button-height':'44px','--lg-button-padding':'14px',
+  '--lg-toolbar-item-size':'44px','--lg-toolbar-padding':'0px',
+  '--lg-segment-height':'44px',
+ });
+ assert.ok(Object.isFrozen(glassControlTheme));assert.equal(glassToolbarGlyphSize,23);
+ const values=new Map([['color','red'],['--lg-toolbar-gap','8px']]);
+ const root={style:{setProperty(key,value){values.set(key,value)}}};
+ applyGlassControlTheme(root);applyGlassControlTheme(root);
+ assert.equal(values.get('color'),'red');assert.equal(values.get('--lg-toolbar-gap'),'8px');
+ for(const [name,value]of Object.entries(glassControlTheme))assert.equal(values.get(name),value);
+ assert.deepEqual(Object.keys(vanilla),original);assert.deepEqual(Object.keys(react),Object.keys(upstreamReact));
+});
