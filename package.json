@@ -1,6 +1,6 @@
 {
   "name": "@tygann/glasskit",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "type": "module",
   "sideEffects": [
@@ -19,7 +19,15 @@
       "types": "./src/theme.d.mts",
       "import": "./src/theme.mjs"
     },
-    "./search-font.css": "./src/fonts/index.css"
+    "./search-font.css": "./src/fonts/index.css",
+    "./appearance": {
+      "types": "./src/appearance.d.mts",
+      "import": "./src/appearance.mjs"
+    },
+    "./settings": {
+      "types": "./src/settings.d.mts",
+      "import": "./src/settings.mjs"
+    }
   },
   "files": [
     "src",
@@ -48,7 +56,7 @@
   "scripts": {
     "test": "node --test test/imports.test.mjs",
     "build": "vite build demo --config demo/vite.config.mjs",
-    "test:browser": "node --test --test-concurrency=1 test/browser.test.mjs test/theme-browser.test.mjs"
+    "test:browser": "node --test --test-concurrency=1 test/browser.test.mjs test/theme-browser.test.mjs test/appearance-browser.test.mjs test/settings-browser.test.mjs"
   },
   "devDependencies": {
     "react": "19.3.1",

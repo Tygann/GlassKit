@@ -1,0 +1,51 @@
+import React,{useRef,useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {GlassScene,GlassButton,GlassToolbar,GlassToolbarButton,GlassMenu,GlassMenuTrigger,GlassMenuPopup,GlassMenuItem,GlassSelect,GlassSelectTrigger,GlassSelectPopup,GlassSelectOption} from '@tygann/glasskit/react';
+import {glassControlThemes as t,glassControlTypography as typography,glassControlGlyphSizes as glyphs} from '@tygann/glasskit/theme';
+import {GlassAppearanceGlyph} from '@tygann/glasskit/appearance';
+import {GlassInlineSettingsPicker} from '@tygann/glasskit/settings';
+import './style.css';
+
+const labels={auto:'Auto',light:'Light',dark:'Dark'};
+const fixture=new URLSearchParams(location.search);
+const touch=matchMedia('(pointer:coarse),(max-width:760px)').matches;
+const grouped=fixture.has('grouped');
+function More(){return <svg viewBox="0 0 24 24" width={glyphs.menuTrigger} height={glyphs.menuTrigger} style={{width:glyphs.menuTrigger,height:glyphs.menuTrigger}} fill="currentColor" aria-hidden="true">{[6,12,18].map(x=><circle key={x} cx={x} cy="12" r="1.7"/>)}</svg>}
+function Header(){
+ const [mode,setMode]=useState('auto'),[open,setOpen]=useState(false),[events,setEvents]=useState('Ready');
+ const menu=<GlassMenu open={open} onOpenChange={setOpen}>
+   <GlassMenuTrigger aria-label="Appearance" {...(grouped?{render:<GlassToolbarButton/>}:{radius:'capsule',style:touch?t.touchAppearanceTrigger:t.appearanceTrigger})}><GlassAppearanceGlyph mode={mode}/></GlassMenuTrigger>
+   <GlassMenuPopup aria-label="Appearance" side="bottom" align="end" style={t.appearanceMenu}>{Object.entries(labels).map(([key,label])=><GlassMenuItem key={key} role="menuitemradio" checked={mode===key} icon={<GlassAppearanceGlyph mode={key} context="menu"/>} onSelect={()=>{setMode(key);setEvents('Appearance '+label)}}>{label}</GlassMenuItem>)}</GlassMenuPopup>
+  </GlassMenu>;
+ return <div data-fixture-mode={mode}><GlassScene captureRoot={document.body} appearance={mode==='dark'?'dark':'light'} telemetry={false}>
+   <header className="fixture-header"><span>GlassKit</span><div className="fixture-actions">
+     {grouped?<GlassToolbar aria-label="Header controls" style={t.touchToolbar}>{menu}<GlassToolbarButton aria-label="Navigation" onClick={()=>setEvents('Navigation clicked')}><svg width="23" height="23" viewBox="0 0 24 24" style={{width:23,height:23}} stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></GlassToolbarButton></GlassToolbar>:menu}
+     <GlassButton aria-label="Contact" tint="#0055b4" appearance="dark" style={{...(touch?t.touchHeaderButton:t.headerButton),...typography.controlLabel}} onClick={()=>setEvents('Contact clicked')}>Contact</GlassButton>
+   </div></header>
+   <section className="examples">
+    <GlassButton style={t.bodyButton} onClick={()=>setEvents('Explore clicked')}>Explore</GlassButton>
+    <GlassMenu><GlassMenuTrigger radius="capsule" aria-label="More actions" style={t.menuTrigger}><More/></GlassMenuTrigger><GlassMenuPopup aria-label="More actions"><GlassMenuItem onSelect={()=>setEvents('Command clicked')}>Command with its original width</GlassMenuItem></GlassMenuPopup></GlassMenu>
+    <output aria-live="polite">{events}</output>
+   </section>
+ </GlassScene></div>
+}
+const options=[{value:'system',label:'System'},{value:'light',label:'Light'},{value:'dark',label:'Dark'},{value:'reserved',label:'Reserved',disabled:true}];
+function Settings(){
+ const [value,setValue]=useState('system'),[open,setOpen]=useState(false),[disabled,setDisabled]=useState(false),[count,setCount]=useState(0),[container,setContainer]=useState(null),trigger=useRef(null);
+ function choose(next){setValue(next);setCount(c=>c+1)}
+ return <GlassScene captureRoot={document.body} appearance={value==='dark'?'dark':'light'} telemetry={false}>
+  <section id="settings-dialog" ref={setContainer} aria-label="Settings" className="settings-dialog">
+   <div className="settings-row" onClick={event=>{if(!trigger.current?.contains(event.target))trigger.current?.click()}} data-fixture-row="">
+    <span className="settings-icon" aria-hidden="true">◐</span><span className="settings-label">Theme</span>
+    <GlassInlineSettingsPicker label="App theme" value={value} options={options} onValueChange={choose} open={open} onOpenChange={setOpen} ref={trigger} disabled={disabled} container={container} triggerProps={{className:'settings-value'}} popupProps={{width:184,onClick:e=>e.stopPropagation()}}/>
+   </div>
+   <div className="settings-row" data-other-row=""><span className="settings-icon" aria-hidden="true">◉</span><span className="settings-label">Other setting</span><span className="settings-value">On</span></div>
+  </section>
+  <section className="examples">
+   <button type="button" onClick={()=>{setOpen(false);setDisabled(x=>!x)}}>{disabled?'Enable picker':'Disable picker'}</button>
+   <GlassSelect defaultValue="one"><GlassSelectTrigger aria-label="Standalone select"/><GlassSelectPopup><GlassSelectOption value="one">One</GlassSelectOption><GlassSelectOption value="two">Two</GlassSelectOption></GlassSelectPopup></GlassSelect>
+   <output aria-live="polite">Selected {value}; changes {count}</output>
+  </section>
+ </GlassScene>
+}
+createRoot(document.querySelector('#root')).render(fixture.has('settings')?<Settings/>:<Header/>);

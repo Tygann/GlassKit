@@ -2,7 +2,7 @@
 
 One thin, framework-independent dependency boundary for the **actual** Moerat Liquid Glass upstream kit. The package re-exports the upstream JavaScript and React APIs without a custom renderer, optics, or CSS fallback. Three thin prop adapters set shared dropdown density and search typography; all rendering and behavior remain upstream. An explicit, opt-in shared product-control sizing context uses only upstream documented custom properties. The upstream renderer handles genuine WebGL2 when supported and its own fallback elsewhere.
 
-**Version 0.2.3 candidate**: [exact upstream commit ba3c57d7](https://github.com/unzoid/liquid-glass/tree/ba3c57d7cc22e361617f862bff1e3144247c3696). The public npm `@moerat/liquid-glass@0.1.0` is an older distribution with a different API. We pin the built artifact of the reviewed commit instead; see [provenance](THIRD_PARTY.md). No package is published to npm. Use the exact reviewed GlassKit Git commit in each consumer's lockfile, not a floating branch. The upstream tarball is a local, integrity-locked dependency bundled during packaging so installing the pinned Git package never silently resolves the older npm release.
+**Version 0.2.4 candidate**: [exact upstream commit ba3c57d7](https://github.com/unzoid/liquid-glass/tree/ba3c57d7cc22e361617f862bff1e3144247c3696). The public npm `@moerat/liquid-glass@0.1.0` is an older distribution with a different API. We pin the built artifact of the reviewed commit instead; see [provenance](THIRD_PARTY.md). No package is published to npm. Use the exact reviewed GlassKit Git commit in each consumer's lockfile, not a floating branch. The upstream tarball is a local, integrity-locked dependency bundled during packaging so installing the pinned Git package never silently resolves the older npm release.
 
 The earlier GlassKit v0.1 baked implementation is preserved at exact Git commit `3ae2c983bd1f5bdecbb50e98c6902aef8c427ade`. This is a breaking replacement: retire its former factories and CSS only in a separately reviewed consumer migration.
 
@@ -85,6 +85,89 @@ import {glassControlThemes as t, glassControlGlyphSizes as icons, glassControlTy
 ```
 
 Typography controlLabel is 14px/20px with normal tracking, for explicit product text context only. SearchField automatically applies the pinned upstream catalog's Inter Variable / system-ui / sans-serif font stack, weight460 and normal tracking. Import `@tygann/glasskit/search-font.css` once at the build entry of a site using GlassSearchField to load the exact, licensed upstream Inter catalog font locally (same-origin; Unicode subsets load on demand). No global typography style is applied. If the optional stylesheet is not imported, or a glyph is unsupported by Inter, the upstream CSS font stack falls back to the system font. See the [font provenance and license](THIRD_PARTY.md#optional-search-typography-font). Menu popup density is 36px by default, including nested menus and touch browsers, matching the original upstream Select row size. The native Select component and its font and geometry are unchanged. Use the named touchMenu and touchSelectPopup 44px variants explicitly only for a genuine context need; explicit menu and selectPopup retain 36px. For consumer-owned glyphs, use glassControlGlyphSizes stockToolbar14, compactToolbar18, touchToolbar23, menu16, compactMenu16 (compatibility alias), menuTrigger24, select16. Set the supplied artwork canvas, not upstream internal icon slots. Actual menu trigger and icon-button size are the catalog demo’s explicit icon-only examples, not replacements for stock text labels. The remaining added roles are product contexts agreed for existing sites, not claims all upstream demo controls use those sizes. Keep accessible names, hit regions and focus in consuming layout.
+
+## Compact header and appearance roles
+
+Use the shared counterpart roles for utility and text actions in a header: `headerButton` /
+`appearanceTrigger` are 36px on desktop; `touchHeaderButton` / `touchAppearanceTrigger`
+are 44px when the consuming header needs a touch target. The ordinary header text button uses
+14px desktop / native 10px touch horizontal padding, with optional `controlLabel` typography.
+Body CTAs still use `bodyButton`44/14. Actual More buttons still use `menuTrigger`44/24; a
+real grouped toolbar still uses its appropriate shared toolbar context, with its original inset/gap.
+
+`GlassAppearanceGlyph` is decorative, 20px in a trigger and 16px in a menu row. It uses one
+reviewed 24×24 coordinate system, including the half-filled Auto symbol; the glyph color
+inherits `currentColor`. The consumer may supply normal SVG class/data attributes but should
+not resize or rewrite the artwork. Keep the accessible name on the real stock menu trigger.
+
+```jsx
+import { GlassButton, GlassMenu, GlassMenuTrigger, GlassMenuPopup, GlassMenuItem } from '@tygann/glasskit/react';
+import { glassControlThemes as t, glassControlTypography as typography } from '@tygann/glasskit/theme';
+import { GlassAppearanceGlyph } from '@tygann/glasskit/appearance';
+
+<GlassButton style={{...(touch?t.touchHeaderButton:t.headerButton),...typography.controlLabel}}>
+  Contact
+</GlassButton>
+<GlassMenu>
+  <GlassMenuTrigger radius="capsule" aria-label="Appearance"
+    style={touch?t.touchAppearanceTrigger:t.appearanceTrigger}>
+    <GlassAppearanceGlyph mode={mode}/>
+  </GlassMenuTrigger>
+  <GlassMenuPopup aria-label="Appearance" align="end" side="bottom" style={t.appearanceMenu}>
+    {['auto','light','dark'].map(value=>(
+      <GlassMenuItem key={value} role="menuitemradio" checked={mode===value}
+        icon={<GlassAppearanceGlyph mode={value} context="menu"/>}
+        onSelect={()=>setMode(value)}>
+        {{auto:'Auto',light:'Light',dark:'Dark'}[value]}
+      </GlassMenuItem>
+    ))}
+  </GlassMenuPopup>
+</GlassMenu>
+```
+
+The short `appearanceMenu` role sets the documented popup width property to 156px, keeping
+the shared Menu rows36/15/20 and native inset/checkmark/scroll/position rules. Leave `offset`
+omitted for Moerat's native over-trigger morph. A menu inside a true grouped toolbar instead
+renders a `GlassToolbarButton` as its trigger, uses that toolbar's role and the same
+appearance glyph. No global popup width, radius, renderer, fallback or generic menu behavior
+is changed. These roles are for the tested short Appearance choices, not a width rule for
+a translated label or arbitrary command list; wider content must use the native width prop.
+
+## Inline settings picker
+
+A value already inside a settings row does not need a second glass capsule. Use the shared
+`GlassInlineSettingsPicker` from `@tygann/glasskit/settings`. Its plain, real button inherits
+the row's typography and semantic foreground, has a restrained 28px minimum height and
+44px minimum width, and shows the selected value with a 14px up/down chevron (the pinned
+native Select artwork). Only the opened panel is glass: native Menu radio items show the
+leading selection mark. This is distinct from a standalone Select, which remains unchanged
+with its native glass trigger, right-hand check and listbox semantics.
+
+```jsx
+import { GlassInlineSettingsPicker } from '@tygann/glasskit/settings';
+
+<GlassInlineSettingsPicker
+  label="App theme"
+  value={theme}
+  options={[{value:'system',label:'System'},{value:'light',label:'Light'},{value:'dark',label:'Dark'}]}
+  onValueChange={setTheme}
+  open={open}
+  onOpenChange={setOpen}
+  ref={triggerRef}
+  container={dialogElement}
+  triggerProps={{className:'settings-value'}}
+  popupProps={{width:184}}
+/>
+```
+
+Native menu trigger and radio semantics are preserved, including actual keyboard, focus and
+touch behavior. The button's name includes its selected value, e.g. "App theme: System".
+No duplicate onValueChange fires when the already selected option is chosen. The consumer
+owns persisted value/disabled state, placement (`container`, optional popup width/side),
+modal lifecycle and the outer row's click behavior. The trigger has no glass or hidden
+rendered surface; the native Menu's default morph from a non-glass anchor and viewport logic
+remain intact. Use the stock Select for a standalone glass chooser instead; no styling hack
+removes its optical surface or moves its checkmark.
 
 ## Native DOM / existing static or non-React site
 
