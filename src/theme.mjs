@@ -1,10 +1,30 @@
-// Contextual opt-ins from documented upstream variables. Defaults and other roles remain stock.
+// Shared documented sizing properties. Unmapped upstream roles remain stock.
+const menuFont='400 15px/20px -apple-system,BlinkMacSystemFont,"Inter Variable",system-ui,sans-serif';
+const menu=Object.freeze({'--lg-menu-row':'36px','--lg-menu-font':menuFont});
 export const glassControlThemes=Object.freeze({
   touchToolbar:Object.freeze({'--lg-toolbar-item-size':'44px'}),
   touchButton:Object.freeze({'--lg-button-height':'44px'}),
   touchSegmented:Object.freeze({'--lg-segment-height':'44px'}),
   compactButton:Object.freeze({'--lg-button-height':'32px','--lg-button-padding':'14px'}),
+  bodyButton:Object.freeze({"--lg-button-height":"44px","--lg-button-padding":"14px"}),
+  desktopButton:Object.freeze({"--lg-button-height":"36px","--lg-button-padding":"14px"}),
+  desktopToolbar:Object.freeze({"--lg-toolbar-item-size":"36px"}),
+  compactToolbar:Object.freeze({"--lg-toolbar-item-size":"26px"}),
+  touchIconToolbar:Object.freeze({"--lg-toolbar-item-size":"44px","--lg-toolbar-padding":"0px"}),
+  desktopSegmented:Object.freeze({"--lg-segment-height":"36px"}),
+  menu,
+  desktopMenu:menu,
+  touchMenu:Object.freeze({'--lg-menu-row':'44px','--lg-menu-font':menuFont}),
+  touchSelect:Object.freeze({"--lg-select-height":"44px"}),
+  selectPopup:Object.freeze({"--lg-select-row":"36px"}),
+  touchSelectPopup:Object.freeze({"--lg-select-row":"44px"}),
+  menuTrigger:Object.freeze({"width":"44px","height":"44px","padding":"0px"}),
+  iconButton:Object.freeze({"width":"36px","height":"36px","minWidth":"36px","padding":"0px"}),
 });
+
+// Shared content dimensions, not optical variables; apply only to consumer-owned artwork or labels.
+export const glassControlGlyphSizes=Object.freeze({stockToolbar:14,compactToolbar:18,touchToolbar:23,menu:16,compactMenu:16,menuTrigger:24,select:16});
+export const glassControlTypography=Object.freeze({controlLabel:Object.freeze({fontSize:'14px',lineHeight:'20px',letterSpacing:'normal'}),searchField:Object.freeze({fontFamily:'"Inter Variable",system-ui,sans-serif',fontWeight:460,letterSpacing:'normal'})});
 
 // Opt-in product controls, using only Moerat’s documented sizing variables.
 // Stock defaults, components, shapes, and renderer remain unchanged.
@@ -24,5 +44,5 @@ export function applyGlassControlTheme(root,theme=glassControlTheme){
   if(!root?.style||typeof root.style.setProperty!=='function')throw new TypeError('A DOM element with a style declaration is required');
   const selected=typeof theme==='string'&&Object.hasOwn(glassControlThemes,theme)?glassControlThemes[theme]:theme;
   if(selected!==glassControlTheme&&!Object.values(glassControlThemes).includes(selected))throw new TypeError('Unknown GlassKit control theme');
-  for(const [name,value] of Object.entries(selected))root.style.setProperty(name,value);
+  for(const [name,value] of Object.entries(selected))root.style.setProperty(name.startsWith('--')?name:name.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),value);
 }

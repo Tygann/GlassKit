@@ -4,7 +4,23 @@ export declare const glassControlThemes: Readonly<{
   touchButton:Readonly<{'--lg-button-height':'44px'}>;
   touchSegmented:Readonly<{'--lg-segment-height':'44px'}>;
   compactButton:Readonly<{'--lg-button-height':'32px';'--lg-button-padding':'14px'}>;
+  bodyButton:Readonly<{"--lg-button-height":"44px";"--lg-button-padding":"14px"}>;
+  desktopButton:Readonly<{"--lg-button-height":"36px";"--lg-button-padding":"14px"}>;
+  desktopToolbar:Readonly<{"--lg-toolbar-item-size":"36px"}>;
+  compactToolbar:Readonly<{"--lg-toolbar-item-size":"26px"}>;
+  touchIconToolbar:Readonly<{"--lg-toolbar-item-size":"44px";"--lg-toolbar-padding":"0px"}>;
+  desktopSegmented:Readonly<{"--lg-segment-height":"36px"}>;
+  menu:Readonly<{"--lg-menu-row":"36px";"--lg-menu-font":"400 15px/20px -apple-system,BlinkMacSystemFont,\"Inter Variable\",system-ui,sans-serif"}>;
+  desktopMenu:Readonly<{"--lg-menu-row":"36px";"--lg-menu-font":"400 15px/20px -apple-system,BlinkMacSystemFont,\"Inter Variable\",system-ui,sans-serif"}>;
+  touchMenu:Readonly<{"--lg-menu-row":"44px";"--lg-menu-font":"400 15px/20px -apple-system,BlinkMacSystemFont,\"Inter Variable\",system-ui,sans-serif"}>;
+  touchSelect:Readonly<{"--lg-select-height":"44px"}>;
+  selectPopup:Readonly<{"--lg-select-row":"36px"}>;
+  touchSelectPopup:Readonly<{"--lg-select-row":"44px"}>;
+  menuTrigger:Readonly<{"width":"44px";"height":"44px";"padding":"0px"}>;
+  iconButton:Readonly<{"width":"36px";"height":"36px";"minWidth":"36px";"padding":"0px"}>;
 }>;
+export declare const glassControlGlyphSizes:Readonly<{stockToolbar:14;compactToolbar:18;touchToolbar:23;menu:16;compactMenu:16;menuTrigger:24;select:16}>;
+export declare const glassControlTypography:Readonly<{controlLabel:Readonly<{fontSize:'14px';lineHeight:'20px';letterSpacing:'normal'}>;searchField:Readonly<{fontFamily:'"Inter Variable",system-ui,sans-serif';fontWeight:460;letterSpacing:'normal'}>}>;
 export type GlassControlThemeName=keyof typeof glassControlThemes;
 export type GlassControlTheme=typeof glassControlThemes[GlassControlThemeName];
 /** @deprecated Use a contextual glassControlThemes member instead. */

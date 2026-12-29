@@ -1,8 +1,8 @@
 # GlassKit
 
-One thin, framework-independent dependency boundary for the **actual** Moerat Liquid Glass upstream kit. The package re-exports the upstream JavaScript and React APIs without custom components, renderer, optics, CSS fallback, or changes to the upstream defaults. An explicit, opt-in shared product-control sizing context uses only upstream documented custom properties. The upstream renderer handles genuine WebGL2 when supported and its own fallback elsewhere.
+One thin, framework-independent dependency boundary for the **actual** Moerat Liquid Glass upstream kit. The package re-exports the upstream JavaScript and React APIs without a custom renderer, optics, or CSS fallback. Three thin prop adapters set shared dropdown density and search typography; all rendering and behavior remain upstream. An explicit, opt-in shared product-control sizing context uses only upstream documented custom properties. The upstream renderer handles genuine WebGL2 when supported and its own fallback elsewhere.
 
-**Version 0.2.2 candidate**: [exact upstream commit ba3c57d7](https://github.com/unzoid/liquid-glass/tree/ba3c57d7cc22e361617f862bff1e3144247c3696). The public npm `@moerat/liquid-glass@0.1.0` is an older distribution with a different API. We pin the built artifact of the reviewed commit instead; see [provenance](THIRD_PARTY.md). No package is published to npm. Use the exact reviewed GlassKit Git commit in each consumer's lockfile, not a floating branch. The upstream tarball is a local, integrity-locked dependency bundled during packaging so installing the pinned Git package never silently resolves the older npm release.
+**Version 0.2.3 candidate**: [exact upstream commit ba3c57d7](https://github.com/unzoid/liquid-glass/tree/ba3c57d7cc22e361617f862bff1e3144247c3696). The public npm `@moerat/liquid-glass@0.1.0` is an older distribution with a different API. We pin the built artifact of the reviewed commit instead; see [provenance](THIRD_PARTY.md). No package is published to npm. Use the exact reviewed GlassKit Git commit in each consumer's lockfile, not a floating branch. The upstream tarball is a local, integrity-locked dependency bundled during packaging so installing the pinned Git package never silently resolves the older npm release.
 
 The earlier GlassKit v0.1 baked implementation is preserved at exact Git commit `3ae2c983bd1f5bdecbb50e98c6902aef8c427ade`. This is a breaking replacement: retire its former factories and CSS only in a separately reviewed consumer migration.
 
@@ -25,7 +25,7 @@ React and React DOM are optional peers for the package; the React entry needs bo
 
 ## Optional contextual control sizing
 
-The default is the original upstream component, with its own geometry. Opt into a role-specific context only on that control, never on the document root. No selector, renderer, fallback, tint or gap override is supplied by GlassKit.
+Except for the shared Menu popup and SearchField defaults below, the default is the original upstream component, with its own geometry. Opt into a role-specific context only on that control, never on the document root. No selector, renderer, fallback, tint or gap override is supplied by GlassKit.
 
 ```jsx
 import {glassControlThemes} from '@tygann/glasskit/theme';
@@ -48,6 +48,43 @@ import {GlassToolbar, GlassToolbarButton, GlassButton} from '@tygann/glasskit/re
 These values are derived from the pinned upstream [Music phone example](https://github.com/unzoid/liquid-glass/blob/ba3c57d7cc22e361617f862bff1e3144247c3696/apps/site/src/examples/music/phone.css), [phone search scopes](https://github.com/unzoid/liquid-glass/blob/ba3c57d7cc22e361617f862bff1e3144247c3696/apps/site/src/examples/examples.css), and [button docs](https://github.com/unzoid/liquid-glass/blob/ba3c57d7cc22e361617f862bff1e3144247c3696/apps/site/src/demos/docs.ts). Actual hit-target geometry and adjacent spacing must be checked in the consuming layout. The optional existing `glassToolbarGlyphSize` (23 CSS px) is artwork sizing from the Music example, not a blanket glyph size.
 
 Plain DOM: `applyGlassControlTheme(toolbarElement, 'touchToolbar')` (also accepts the corresponding frozen theme object). For a different context, apply to its own control host; these are opt-ins, not theme-switching or reset functions. The legacy `glassControlTheme` and one-argument `applyGlassControlTheme(root)` remain unchanged solely for backward compatibility with v0.2.1 and are deprecated; do not use in new code. The earlier immutable releases remain available.
+
+## Component defaults and contextual catalog
+
+GlassKit's vanilla and unconfigured React exports remain exact upstream objects. GlassMenuPopup, GlassMenuSubmenuPopup and GlassSearchField are thin default-prop adapters; all types, refs, events, and rendering remain upstream-owned. The following map describes the catalog's intended default and actual demo choices; there are no custom CSS selectors or renderer changes. Demo stage layout, sample selected values, open-on-load overlay examples, demo artwork and callbacks are not component defaults.
+
+| Upstream public exports | Intended baseline | Named or stock context |
+|---|---|---|
+| GlassScene, GlassSurface, GlassGroup, GlassHighlight | Native scene, surface, grouping and highlight options; overview uses a 28px surface radius as example content | Use ordinary upstream material/tint/radius props; no blanket geometry |
+| GlassButton | Stock 28px, 10px side padding | compactButton 32/14 from docs; bodyButton 44/14, touchButton44/10, desktopButton36/14 product roles; iconButton36/0 as catalog icon example |
+| GlassToolbar, GlassToolbarButton, GlassToolbarSeparator, GlassToolbarSpacer | Stock toolbar item22, inset3, gap4; demo width320 is placement | compactToolbar item26 + inset3; desktopToolbar36+3; touchToolbar44+3 from Music example; touchIconToolbar44/0 only for standalone 44px target |
+| GlassSegmented, GlassSegmentedItem | Stock 28 item, inset2 | desktopSegmented36; touchSegmented44 from upstream phone scopes |
+| GlassTabBar, GlassTab | Native 54px tab segment, its own 28px icon, stock tab label | use upstream minimized, selected, count options; never apply generic segmented theme to tab bar |
+| GlassSwitch | Stock track63×28, thumb37, inset2 | stock checked/disabled state |
+| GlassSlider | Stock height44, rail6, thumb37×24 | stock range/step/ticks |
+| GlassMorph, GlassPageControl | Native shape morphing and page dot pitch15.5; no app-specific dimension | stock expanded/page count and callbacks |
+| GlassMenu, GlassContextMenu, GlassContextMenuTrigger, GlassMenuTrigger, GlassMenuPopup, GlassMenuItem, GlassMenuHeading, GlassMenuActions, GlassMenuSeparator, GlassMenuSubmenu, GlassMenuSubmenuTrigger, GlassMenuSubmenuPopup | Shared Menu default row36, font15/20 (Select density) for both fine and coarse pointers; stock inset6, icon slot22, native grouping and semantics; demo More trigger44px circle | menuTrigger style 44×44/0 with stock radius capsule; menu/desktopMenu36/15/20 default, explicit touchMenu44/15/20 opt-in for genuine context need; existing stock groups/checks, and special action strips/subtitles retain their native larger layouts |
+| GlassSelect, GlassSelectTrigger, GlassSelectPopup, GlassSelectOption, GlassSelectGroup, GlassSelectLabel, GlassSelectSeparator | Stock trigger36, min width180, popup15/20; native row36 for both fine and coarse pointers; native size sm30 | touchSelect height44, native width unchanged; selectPopup36 stock / touchSelectPopup44 explicit opt-in; stock semantic size, options and menu selection; demo widths150/210/252 are layout |
+| GlassPopover, GlassPopoverTrigger, GlassPopoverPopup, GlassPopoverClose, GlassPopoverTitle | Stock popup16px/1.35, padding18; demo trigger uses More44 | stock side/alignment/anchor; optional menuTrigger |
+| GlassDialog, GlassDialogTrigger, GlassDialogPopup, GlassDialogTitle, GlassDialogDescription, GlassDialogActions, GlassDialogAction, GlassDialogClose | Native dialog font14.5/20, stock action42, default width300 | stock role/direction, open/close and descriptive semantics; demo contained/autofocus for sample only |
+| GlassActionSheet, GlassActionSheetTrigger, GlassActionSheetPopup, GlassActionSheetTitle, GlassActionSheetDescription, GlassActionSheetAction | Native sheet action48, padding10 | stock destructive/cancel/normal roles |
+| GlassCallout | Native anchor behavior; sample uses radius22 | caller content/placement, no induced template |
+| GlassSearchField | Native field46 and input16/22.4, shared weight460/normal tracking; demo external max300 | stock expandable/focusRing; actual search data/state belongs to app |
+| GlassComposer, GlassNotice | Stock field46, native signal/action; notice14 | sample timer/undo not package behavior |
+| GlassColorPicker | Native picker; sample size belongs to author layout | stock controlled value/tint |
+| preloadGlassEngine, useHasGlassScene, useGlassScene, useGlassTelemetry, useGlassSurface, useGlassSurfaceContext, useGlassTone | Original hooks and engine helper identities | no wrappers or changes |
+
+Use shared names directly on the relevant component, never on an app document root:
+
+```jsx
+import {glassControlThemes as t, glassControlGlyphSizes as icons, glassControlTypography as typography} from '@tygann/glasskit/theme';
+<GlassButton style={{...t.bodyButton,...typography.controlLabel}}>Save</GlassButton>
+<GlassToolbar style={t.touchIconToolbar}><GlassToolbarButton aria-label="More">…</GlassToolbarButton></GlassToolbar>
+<GlassSelectTrigger style={t.touchSelect} />
+<GlassMenuPopup>…</GlassMenuPopup> // shared Select-like 36px row density
+```
+
+Typography controlLabel is 14px/20px with normal tracking, for explicit product text context only. SearchField automatically applies the pinned upstream catalog's Inter Variable / system-ui / sans-serif font stack, weight460 and normal tracking. Import `@tygann/glasskit/search-font.css` once at the build entry of a site using GlassSearchField to load the exact, licensed upstream Inter catalog font locally (same-origin; Unicode subsets load on demand). No global typography style is applied. If the optional stylesheet is not imported, or a glyph is unsupported by Inter, the upstream CSS font stack falls back to the system font. See the [font provenance and license](THIRD_PARTY.md#optional-search-typography-font). Menu popup density is 36px by default, including nested menus and touch browsers, matching the original upstream Select row size. The native Select component and its font and geometry are unchanged. Use the named touchMenu and touchSelectPopup 44px variants explicitly only for a genuine context need; explicit menu and selectPopup retain 36px. For consumer-owned glyphs, use glassControlGlyphSizes stockToolbar14, compactToolbar18, touchToolbar23, menu16, compactMenu16 (compatibility alias), menuTrigger24, select16. Set the supplied artwork canvas, not upstream internal icon slots. Actual menu trigger and icon-button size are the catalog demo’s explicit icon-only examples, not replacements for stock text labels. The remaining added roles are product contexts agreed for existing sites, not claims all upstream demo controls use those sizes. Keep accessible names, hit regions and focus in consuming layout.
 
 ## Native DOM / existing static or non-React site
 
