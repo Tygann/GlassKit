@@ -9,3 +9,10 @@ html{font:16px/1.4 system-ui,sans-serif;color:#20242a;background:#eef0f5}body{ma
    This fixture is a page viewport, not a clipping wrapper around individual controls.
    Keep vertical scrolling and native glass geometry untouched. */
 #root{overflow-x:clip}
+
+[data-menu-profile-fixture]{min-height:100vh;padding:24px;background:linear-gradient(135deg,#e6eff9,#f4e9ce,#d6e5f0)}
+[data-menu-profile-fixture][data-theme=dark]{background:linear-gradient(135deg,#17293c,#332938,#27364a);color:#f3f5f8}
+[data-menu-profile-fixture]>header{display:flex;justify-content:space-between;gap:10px;margin-bottom:22px}
+.menu-profile-controls{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;align-items:center}
+[data-menu-profile-fixture]>output{display:block;margin:30px 0;text-align:center}
+@media(max-width:760px){[data-menu-profile-fixture]{padding:12px}.menu-profile-controls{gap:8px}}

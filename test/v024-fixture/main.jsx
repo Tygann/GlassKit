@@ -1,10 +1,11 @@
 import React,{useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {GlassScene,GlassButton,GlassToolbar,GlassToolbarButton,GlassMenu,GlassMenuTrigger,GlassMenuPopup,GlassMenuItem,GlassSelect,GlassSelectTrigger,GlassSelectPopup,GlassSelectOption} from '@tygann/glasskit/react';
-import {glassControlThemes as t,glassControlTypography as typography,glassControlGlyphSizes as glyphs,glassControlLayouts as layouts} from '@tygann/glasskit/theme';
+import {GlassScene,GlassButton,GlassToolbar,GlassToolbarButton,GlassMenu,GlassMenuTrigger,GlassMenuPopup,GlassMenuItem,GlassSelect,GlassSelectTrigger,GlassSelectPopup,GlassSelectOption,GlassSegmented,GlassSegmentedItem} from '@tygann/glasskit/react';
+import {glassControlThemes as t,glassControlTypography as typography,glassControlGlyphSizes as glyphs,glassControlLayouts as layouts,glassControlArtworkSlots as artworkSlots} from '@tygann/glasskit/theme';
 import {GlassAppearanceGlyph} from '@tygann/glasskit/appearance';
 import {GlassInlineSettingsPicker} from '@tygann/glasskit/settings';
 import './style.css';
+import {MenuProfilesFixture} from './menu-profiles.jsx';
 
 const labels={auto:'Auto',light:'Light',dark:'Dark'};
 const fixture=new URLSearchParams(location.search);
@@ -93,4 +94,20 @@ function IndependentHeaderActions(){
   </nav></header><section className="examples"><GlassButton style={t.bodyButton} onClick={()=>setEvents('Explore clicked')}>Explore</GlassButton><output aria-live="polite">{events}</output></section>
  </GlassScene></div>
 }
-createRoot(document.querySelector('#root')).render(fixture.has('headerActions')?<IndependentHeaderActions/>:fixture.has('headerGroup')?<CompactHeaderGroup/>:fixture.has('settings')?<Settings/>:<Header/>);
+function CoordinatedHeaderRow(){
+ const coarse=!matchMedia('(pointer:fine)').matches||matchMedia('(any-pointer:coarse)').matches;
+ const buttonTheme=coarse?t.touchHeaderButton:t.headerButton,utilityTheme=coarse?t.touchHeaderUtilityTrigger:t.headerUtilityTrigger;
+ const artwork=coarse?artworkSlots.touchIconToolbar:artworkSlots.headerIconToolbar,utility=coarse?glyphs.touchHeaderUtilityTrigger:glyphs.headerUtilityTrigger;
+ const [mode,setMode]=useState('auto'),[selected,setSelected]=useState('All'),[events,setEvents]=useState('Ready');
+ const avatar=<svg data-avatar-art="" data-lg-ignore="" aria-hidden="true" width={artwork} height={artwork} viewBox="0 0 24 24" style={{width:artwork,height:artwork,flex:'none'}}><circle cx="12" cy="12" r="12" fill="#27518b"/><circle cx="12" cy="9" r="5" fill="#f4cba7"/><path d="M3 24c0-7 4-10 9-10s9 3 9 10z" fill="#e7b990"/></svg>;
+ return <div data-fixture-mode={mode}><GlassScene captureRoot={document.body} appearance={mode==='dark'?'dark':'light'} telemetry={false}>
+  <header className="fixture-header"><span>Studio</span><div style={layouts.headerActions}>
+   <GlassMenu><GlassMenuTrigger aria-label="Appearance" radius="capsule" style={coarse?t.touchAppearanceTrigger:t.appearanceTrigger}><GlassAppearanceGlyph mode={mode}/></GlassMenuTrigger><GlassMenuPopup aria-label="Appearance" style={t.appearanceMenu}>{Object.entries(labels).map(([key,label])=><GlassMenuItem key={key} role="menuitemradio" checked={mode===key} icon={<GlassAppearanceGlyph mode={key} context="menu"/>} onSelect={()=>{setMode(key);setEvents('Appearance '+label)}}>{label}</GlassMenuItem>)}</GlassMenuPopup></GlassMenu>
+   <GlassToolbar aria-label="Account tools" style={coarse?t.touchIconToolbar:t.headerIconToolbar}><GlassMenu><GlassMenuTrigger aria-label="Account" render={<GlassToolbarButton/>}>{avatar}</GlassMenuTrigger><GlassMenuPopup aria-label="Account" align="end"><GlassMenuItem onSelect={()=>setEvents('Account settings')}>Settings</GlassMenuItem></GlassMenuPopup></GlassMenu></GlassToolbar>
+  </div></header>
+  <section className="examples" data-fixture-app-row=""><GlassSegmented kind="radio" aria-label="Apps" value={selected} onValueChange={setSelected} style={coarse?t.touchSegmented:t.headerSegmented}>{['All','iWatch','Homestead'].map(v=><GlassSegmentedItem key={v} value={v} aria-label={v}>{v}</GlassSegmentedItem>)}</GlassSegmented><GlassButton aria-label="View" style={buttonTheme} onClick={()=>setEvents('View clicked')}>View</GlassButton></section>
+  <section className="examples" data-fixture-action-row=""><GlassMenu><GlassMenuTrigger aria-label="Header More" radius="capsule" style={utilityTheme}><svg data-utility-glyph="" viewBox="0 0 24 24" width={utility} height={utility} style={{width:utility,height:utility}} fill="currentColor" aria-hidden="true">{[6,12,18].map(x=><circle key={x} cx={x} cy="12" r="1.7"/>)}</svg></GlassMenuTrigger><GlassMenuPopup aria-label="Header More"><GlassMenuItem onSelect={()=>setEvents('More selected')}>Update</GlassMenuItem></GlassMenuPopup></GlassMenu><GlassButton aria-label="New Batch" style={buttonTheme} onClick={()=>setEvents('New Batch clicked')}>New Batch</GlassButton><GlassMenu><GlassMenuTrigger aria-label="Generic More" radius="capsule" style={t.menuTrigger}><More/></GlassMenuTrigger><GlassMenuPopup aria-label="Generic More"><GlassMenuItem>Command</GlassMenuItem></GlassMenuPopup></GlassMenu></section>
+  <section className="examples"><GlassButton aria-label="Submit" style={buttonTheme} onClick={()=>setEvents('Submit clicked')}>Submit</GlassButton><output aria-live="polite">{events}</output></section>
+ </GlassScene></div>
+}
+createRoot(document.querySelector('#root')).render(fixture.has('menuProfiles')?<MenuProfilesFixture/>:fixture.has('headerRow')?<CoordinatedHeaderRow/>:fixture.has('headerActions')?<IndependentHeaderActions/>:fixture.has('headerGroup')?<CompactHeaderGroup/>:fixture.has('settings')?<Settings/>:<Header/>);
