@@ -2,7 +2,7 @@
 
 One thin, framework-independent dependency boundary for the **actual** Moerat Liquid Glass upstream kit. The package re-exports the upstream JavaScript and React APIs without custom components, renderer, optics, CSS fallback, or changes to the upstream defaults. An explicit, opt-in shared product-control sizing context uses only upstream documented custom properties. The upstream renderer handles genuine WebGL2 when supported and its own fallback elsewhere.
 
-**Version 0.2.1**: [exact upstream commit ba3c57d7](https://github.com/unzoid/liquid-glass/tree/ba3c57d7cc22e361617f862bff1e3144247c3696). The public npm `@moerat/liquid-glass@0.1.0` is an older distribution with a different API. We pin the built artifact of the reviewed commit instead; see [provenance](THIRD_PARTY.md). No package is published to npm. Use the exact reviewed GlassKit Git commit in each consumer's lockfile, not a floating branch. The upstream tarball is a local, integrity-locked dependency bundled during packaging so installing the pinned Git package never silently resolves the older npm release.
+**Version 0.2.2 candidate**: [exact upstream commit ba3c57d7](https://github.com/unzoid/liquid-glass/tree/ba3c57d7cc22e361617f862bff1e3144247c3696). The public npm `@moerat/liquid-glass@0.1.0` is an older distribution with a different API. We pin the built artifact of the reviewed commit instead; see [provenance](THIRD_PARTY.md). No package is published to npm. Use the exact reviewed GlassKit Git commit in each consumer's lockfile, not a floating branch. The upstream tarball is a local, integrity-locked dependency bundled during packaging so installing the pinned Git package never silently resolves the older npm release.
 
 The earlier GlassKit v0.1 baked implementation is preserved at exact Git commit `3ae2c983bd1f5bdecbb50e98c6902aef8c427ade`. This is a breaking replacement: retire its former factories and CSS only in a separately reviewed consumer migration.
 
@@ -23,27 +23,31 @@ export function App() {
 
 React and React DOM are optional peers for the package; the React entry needs both at 19+. No additional CSS import is required: upstream injects its own CSS. The vanilla entry does not import React.
 
-## Optional shared product-control context
+## Optional contextual control sizing
 
-For normal touch-friendly controls across product websites and applications, import the shared preset once in the root that contains all controls, including any portaled menus:
+The default is the original upstream component, with its own geometry. Opt into a role-specific context only on that control, never on the document root. No selector, renderer, fallback, tint or gap override is supplied by GlassKit.
 
-```js
-import {applyGlassControlTheme} from '@tygann/glasskit/theme';
+```jsx
+import {glassControlThemes} from '@tygann/glasskit/theme';
+import {GlassToolbar, GlassToolbarButton, GlassButton} from '@tygann/glasskit/react';
 
-applyGlassControlTheme(document.documentElement);
+<GlassToolbar style={glassControlThemes.touchToolbar} aria-label="Touch tools">
+  <GlassToolbarButton aria-label="Previous">‹</GlassToolbarButton>
+</GlassToolbar>
+<GlassButton style={glassControlThemes.touchButton}>Save</GlassButton>
 ```
 
-The preset is opt-in; importing the vanilla or React API alone does not change stock defaults. It uses the [upstream documented styling variables](https://github.com/unzoid/liquid-glass/blob/ba3c57d7cc22e361617f862bff1e3144247c3696/packages/liquid-glass/README.md#styling):
+| Context | Scoped variables | Intended role |
+|---|---|---|
+| No theme | None | Stock default; e.g. 28px button, 22px toolbar item, 28px segmented option |
+| `touchToolbar` | `--lg-toolbar-item-size: 44px` | Touch toolbar, as in upstream Music phone actions; stock 3px inset |
+| `touchButton` | `--lg-button-height: 44px` | Touch-oriented standalone action using the documented sizing variable; stock 10px side padding |
+| `touchSegmented` | `--lg-segment-height: 44px` | Touch segmented options, as in upstream phone search scopes; stock 2px inset |
+| `compactButton` | `--lg-button-height: 32px; --lg-button-padding: 14px` | Upstream compact-button documentation example; not a default for touch-only actions |
 
-| Variable | Shared context | Reason |
-| --- | --- | --- |
-| `--lg-button-height` | `44px` | Accessible touch-friendly minimum |
-| `--lg-button-padding` | `14px` | Upstream toolbar example’s horizontal padding |
-| `--lg-toolbar-item-size` | `44px` | Upstream phone Music example’s toolbar item sizing |
-| `--lg-toolbar-padding` | `0px` | Match the phone example’s 44px outer toolbar without item overflow |
-| `--lg-segment-height` | `44px` | Each segmented option has the same touch-friendly height |
+These values are derived from the pinned upstream [Music phone example](https://github.com/unzoid/liquid-glass/blob/ba3c57d7cc22e361617f862bff1e3144247c3696/apps/site/src/examples/music/phone.css), [phone search scopes](https://github.com/unzoid/liquid-glass/blob/ba3c57d7cc22e361617f862bff1e3144247c3696/apps/site/src/examples/examples.css), and [button docs](https://github.com/unzoid/liquid-glass/blob/ba3c57d7cc22e361617f862bff1e3144247c3696/apps/site/src/demos/docs.ts). Actual hit-target geometry and adjacent spacing must be checked in the consuming layout. The optional existing `glassToolbarGlyphSize` (23 CSS px) is artwork sizing from the Music example, not a blanket glyph size.
 
-For consumer-owned toolbar SVG artwork, the same subpath exports `glassToolbarGlyphSize` (23 CSS px), matching the upstream phone Music example. Pass it to the SVG’s own width and height style, rather than overriding stock internals. Default radii, gaps, motion, menus, material, renderer, and native control behavior stay unchanged. The stock menu row is already 44px; we do not alter it. The `glassControlTheme` exported from the same subpath is a frozen map for integrations that need to apply the shared supported variables through their own root-style mechanism. Do not recreate or override these dimensions site-by-site. The original stock demo remains unmodified, and v0.2.0 remains available as a rollback.
+Plain DOM: `applyGlassControlTheme(toolbarElement, 'touchToolbar')` (also accepts the corresponding frozen theme object). For a different context, apply to its own control host; these are opt-ins, not theme-switching or reset functions. The legacy `glassControlTheme` and one-argument `applyGlassControlTheme(root)` remain unchanged solely for backward compatibility with v0.2.1 and are deprecated; do not use in new code. The earlier immutable releases remain available.
 
 ## Native DOM / existing static or non-React site
 

@@ -38,3 +38,13 @@ test('opt-in shared control theme is immutable, explicit, and preserves unrelate
  for(const [name,value]of Object.entries(glassControlTheme))assert.equal(values.get(name),value);
  assert.deepEqual(Object.keys(vanilla),original);assert.deepEqual(Object.keys(react),Object.keys(upstreamReact));
 });
+
+test('contextual presets are immutable role-specific upstream variable maps',async()=>{
+ const {glassControlThemes:t,applyGlassControlTheme:apply}=await import('@tygann/glasskit/theme');
+ assert.deepEqual(t,{touchToolbar:{'--lg-toolbar-item-size':'44px'},touchButton:{'--lg-button-height':'44px'},touchSegmented:{'--lg-segment-height':'44px'},compactButton:{'--lg-button-height':'32px','--lg-button-padding':'14px'}});
+ assert.ok(Object.isFrozen(t));for(const x of Object.values(t))assert.ok(Object.isFrozen(x));
+ for(const [key,theme] of Object.entries(t)){const values=new Map([['color','red']]);const host={style:{setProperty(k,v){values.set(k,v)}}};
+ apply(host,key);apply(host,theme);assert.deepEqual(Object.fromEntries(values),{color:'red',...theme});}
+ assert.throws(()=>apply({style:{setProperty(){}}},'unknown'),TypeError);
+ assert.throws(()=>apply({style:{setProperty(){}}},{'--lg-toolbar-padding':'0px'}),TypeError);
+});

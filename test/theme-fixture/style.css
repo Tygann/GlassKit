@@ -1,2 +1,6 @@
 html{font:17px system-ui,sans-serif;background:#eef0f5;color:#20242a}body{margin:0}main{padding:12px}/* Like the upstream demo stage, contain decorative canvas bleed at the page boundary, not control internals. */
 section{display:flex;align-items:flex-start;justify-content:center;flex-wrap:wrap;gap:12px;padding:12px;overflow:clip}output{flex-basis:100%}
+
+/* The contextual review stage uses an actual theme background, as in the upstream gallery. */
+.contextual-preview{min-height:100vh;background:#eef0f5;color:#20242a;padding:12px;box-sizing:border-box}
+.contextual-preview[data-context-appearance=dark]{background:#19232f;color:#f7f9fb;color-scheme:dark}
