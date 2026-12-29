@@ -9,7 +9,7 @@ import crypto from 'node:crypto';
 test('all vanilla and unconfigured React exports are the identical upstream objects',()=>{
  assert.deepEqual(Object.keys(vanilla),Object.keys(upstream));assert.deepEqual(Object.keys(react),Object.keys(upstreamReact));
  for(const k of Object.keys(upstream))assert.equal(vanilla[k],upstream[k]);
- for(const k of Object.keys(upstreamReact)){if(['GlassMenuPopup','GlassMenuSubmenuPopup','GlassSelectPopup','GlassSearchField'].includes(k))assert.notEqual(react[k],upstreamReact[k]);else assert.equal(react[k],upstreamReact[k]);}
+ for(const k of Object.keys(upstreamReact)){if(['GlassMenuPopup','GlassMenuSubmenuPopup','GlassSearchField'].includes(k))assert.notEqual(react[k],upstreamReact[k]);else assert.equal(react[k],upstreamReact[k]);}
  for(const name of ['GlassScene','GlassSurface','GlassActionSheet','GlassPopover','GlassMorph','GlassPageControl','GlassButton','GlassMenu','GlassSelect','GlassSearchField','GlassComposer','GlassNotice','GlassSlider','GlassSwitch','GlassToolbar','GlassTabBar'])assert.equal(typeof react[name],'function',name);
  assert.equal(typeof vanilla.createGlassScene,'function');
  const catalog=fs.readFileSync(new URL('../README.md',import.meta.url),'utf8').split('## Component defaults and contextual catalog')[1].split('## Native DOM')[0];
