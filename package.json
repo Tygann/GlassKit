@@ -1,9 +1,11 @@
 {
   "name": "@tygann/glasskit",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/fonts/index.css"
+  ],
   "exports": {
     ".": {
       "types": "./src/index.d.mts",
@@ -16,7 +18,8 @@
     "./theme": {
       "types": "./src/theme.d.mts",
       "import": "./src/theme.mjs"
-    }
+    },
+    "./search-font.css": "./src/fonts/index.css"
   },
   "files": [
     "src",
