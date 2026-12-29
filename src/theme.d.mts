@@ -7,6 +7,7 @@ export declare const glassControlThemes: Readonly<{
   bodyButton:Readonly<{"--lg-button-height":"44px";"--lg-button-padding":"14px"}>;
   desktopButton:Readonly<{"--lg-button-height":"36px";"--lg-button-padding":"14px"}>;
   desktopToolbar:Readonly<{"--lg-toolbar-item-size":"36px"}>;
+  headerIconToolbar:Readonly<{"--lg-toolbar-item-size":"36px";"--lg-toolbar-padding":"0px"}>;
   compactToolbar:Readonly<{"--lg-toolbar-item-size":"26px"}>;
   touchIconToolbar:Readonly<{"--lg-toolbar-item-size":"44px";"--lg-toolbar-padding":"0px"}>;
   desktopSegmented:Readonly<{"--lg-segment-height":"36px"}>;
@@ -25,6 +26,8 @@ export declare const glassControlThemes: Readonly<{
   appearanceMenu:Readonly<{"--lg-menu-width":"156px"}>;
 }>;
 export declare const glassControlGlyphSizes:Readonly<{stockToolbar:14;compactToolbar:18;touchToolbar:23;menu:16;compactMenu:16;menuTrigger:24;select:16;appearance:20}>;
+/** Opt-in layout only, separate from native glass control geometry. */
+export declare const glassControlLayouts:Readonly<{headerActions:Readonly<{display:'inline-flex';alignItems:'center';gap:'8px'}>}>;
 export declare const glassControlTypography:Readonly<{controlLabel:Readonly<{fontSize:'14px';lineHeight:'20px';letterSpacing:'normal'}>;searchField:Readonly<{fontFamily:'"Inter Variable",system-ui,sans-serif';fontWeight:460;letterSpacing:'normal'}>}>;
 export type GlassControlThemeName=keyof typeof glassControlThemes;
 export type GlassControlTheme=typeof glassControlThemes[GlassControlThemeName];

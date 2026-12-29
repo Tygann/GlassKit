@@ -1,7 +1,7 @@
 import React,{useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {GlassScene,GlassButton,GlassToolbar,GlassToolbarButton,GlassMenu,GlassMenuTrigger,GlassMenuPopup,GlassMenuItem,GlassSelect,GlassSelectTrigger,GlassSelectPopup,GlassSelectOption} from '@tygann/glasskit/react';
-import {glassControlThemes as t,glassControlTypography as typography,glassControlGlyphSizes as glyphs} from '@tygann/glasskit/theme';
+import {glassControlThemes as t,glassControlTypography as typography,glassControlGlyphSizes as glyphs,glassControlLayouts as layouts} from '@tygann/glasskit/theme';
 import {GlassAppearanceGlyph} from '@tygann/glasskit/appearance';
 import {GlassInlineSettingsPicker} from '@tygann/glasskit/settings';
 import './style.css';
@@ -48,4 +48,49 @@ function Settings(){
   </section>
  </GlassScene>
 }
-createRoot(document.querySelector('#root')).render(fixture.has('settings')?<Settings/>:<Header/>);
+// A true two-item header group: same native toolbar and menus as the Portfolio.
+// Narrow width chooses layout; actual coarse capability chooses touch target size.
+function CompactHeaderGroup(){
+ const coarse=!matchMedia('(pointer:fine)').matches||matchMedia('(any-pointer:coarse)').matches;
+ const legacy=fixture.get('headerGroup')==='legacy';
+ const toolbarTheme=legacy?t.touchToolbar:coarse?t.touchIconToolbar:t.headerIconToolbar;
+ const item=legacy||coarse?44:36,navGlyph=legacy||coarse?glyphs.touchToolbar:glyphs.compactToolbar;
+ const groupHeight=item+(legacy?6:0),headerHeight=groupHeight+20;
+ const [mode,setMode]=useState('auto'),[open,setOpen]=useState(null),[events,setEvents]=useState('Ready');
+ const set=(which,value)=>setOpen(current=>value?which:current===which?null:current);
+ const navOffset=Math.ceil(headerHeight/2+item/2+4);
+ return <div data-fixture-mode={mode}><GlassScene captureRoot={document.body} appearance={mode==='dark'?'dark':'light'} telemetry={false}>
+  <header className="fixture-header"><span>Site</span><div className="fixture-actions">
+   <GlassToolbar aria-label="Site controls" style={toolbarTheme}>
+    <GlassMenu open={open==='appearance'} onOpenChange={value=>set('appearance',value)}>
+     <GlassMenuTrigger aria-label="Appearance" render={<GlassToolbarButton/>}><GlassAppearanceGlyph mode={mode}/></GlassMenuTrigger>
+     <GlassMenuPopup aria-label="Appearance" align="end" side="bottom" style={t.appearanceMenu}>{Object.entries(labels).map(([key,label])=><GlassMenuItem key={key} role="menuitemradio" checked={mode===key} icon={<GlassAppearanceGlyph mode={key} context="menu"/>} onSelect={()=>{setMode(key);setEvents('Appearance '+label)}}>{label}</GlassMenuItem>)}</GlassMenuPopup>
+    </GlassMenu>
+    <GlassMenu open={open==='navigation'} onOpenChange={value=>set('navigation',value)}>
+     <GlassMenuTrigger aria-label="Navigation" render={<GlassToolbarButton/>}><svg data-fixture-nav-glyph="" viewBox="0 0 24 24" width={navGlyph} height={navGlyph} style={{width:navGlyph,height:navGlyph}} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></GlassMenuTrigger>
+     <GlassMenuPopup aria-label="Site navigation" align="end" side="bottom" width={192} offset={navOffset}>{['Explore','Contact','About'].map(label=><GlassMenuItem key={label} onSelect={()=>setEvents('Navigation '+label)}>{label}</GlassMenuItem>)}</GlassMenuPopup>
+    </GlassMenu>
+   </GlassToolbar>
+   <GlassButton aria-label="Header contact" style={{...(coarse?t.touchHeaderButton:t.headerButton),...typography.controlLabel}} onClick={()=>setEvents('Header contact clicked')}>Contact</GlassButton>
+  </div></header>
+  <section className="examples"><GlassButton style={t.bodyButton} onClick={()=>setEvents('Explore clicked')}>Explore</GlassButton><output aria-live="polite">{events}</output></section>
+ </GlassScene></div>
+}
+// Ordinary text navigation remains in its original layout. Only the two
+// independent native glass controls opt in to the neutral header-actions row.
+function IndependentHeaderActions(){
+ const coarse=!matchMedia('(pointer:fine)').matches||matchMedia('(any-pointer:coarse)').matches;
+ const narrow=matchMedia('(max-width:760px)').matches,legacy=fixture.get('headerActions')==='legacy';
+ const [mode,setMode]=useState('auto'),[events,setEvents]=useState('Ready');
+ const controls=<>
+  <GlassMenu><GlassMenuTrigger aria-label="Appearance" radius="capsule" style={coarse?t.touchAppearanceTrigger:t.appearanceTrigger}><GlassAppearanceGlyph mode={mode}/></GlassMenuTrigger><GlassMenuPopup aria-label="Appearance" align="end" style={t.appearanceMenu}>{Object.entries(labels).map(([key,label])=><GlassMenuItem key={key} role="menuitemradio" checked={mode===key} icon={<GlassAppearanceGlyph mode={key} context="menu"/>} onSelect={()=>{setMode(key);setEvents('Appearance '+label)}}>{label}</GlassMenuItem>)}</GlassMenuPopup></GlassMenu>
+  <GlassButton aria-label="Header contact" style={{...(coarse?t.touchHeaderButton:t.headerButton),...typography.controlLabel}} onClick={()=>setEvents('Header contact clicked')}>Contact</GlassButton>
+ </>;
+ return <div data-fixture-mode={mode}><GlassScene captureRoot={document.body} appearance={mode==='dark'?'dark':'light'} telemetry={false}>
+  <header className="fixture-header"><span>Site</span><nav aria-label="Primary navigation" data-fixture-text-nav="" style={{display:'flex',alignItems:'center',gap:20}}>
+   {!narrow&&<><a href="#apps">Apps</a><a href="#about">About</a></>}
+   {legacy?controls:<div data-fixture-header-actions="" style={layouts.headerActions}>{controls}</div>}
+  </nav></header><section className="examples"><GlassButton style={t.bodyButton} onClick={()=>setEvents('Explore clicked')}>Explore</GlassButton><output aria-live="polite">{events}</output></section>
+ </GlassScene></div>
+}
+createRoot(document.querySelector('#root')).render(fixture.has('headerActions')?<IndependentHeaderActions/>:fixture.has('headerGroup')?<CompactHeaderGroup/>:fixture.has('settings')?<Settings/>:<Header/>);

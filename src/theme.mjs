@@ -13,6 +13,10 @@ export const glassControlThemes=Object.freeze({
   bodyButton:Object.freeze({"--lg-button-height":"44px","--lg-button-padding":"14px"}),
   desktopButton,
   desktopToolbar:Object.freeze({"--lg-toolbar-item-size":"36px"}),
+  // Compact fine-pointer header icons share the 36px standalone header height.
+  // Keep native toolbar gap, geometry, highlight and menu morph; remove only
+  // the additional toolbar inset. Coarse/touch uses touchIconToolbar (44px).
+  headerIconToolbar:Object.freeze({"--lg-toolbar-item-size":"36px","--lg-toolbar-padding":"0px"}),
   compactToolbar:Object.freeze({"--lg-toolbar-item-size":"26px"}),
   touchIconToolbar:Object.freeze({"--lg-toolbar-item-size":"44px","--lg-toolbar-padding":"0px"}),
   desktopSegmented:Object.freeze({"--lg-segment-height":"36px"}),
@@ -36,6 +40,11 @@ export const glassControlThemes=Object.freeze({
 
 // Shared content dimensions, not optical variables; apply only to consumer-owned artwork or labels.
 export const glassControlGlyphSizes=Object.freeze({stockToolbar:14,compactToolbar:18,touchToolbar:23,menu:16,compactMenu:16,menuTrigger:24,select:16,appearance:20});
+// Neutral composition for adjacent, independent header controls. No glass,
+// merging, pointer behavior, geometry, or global navigation spacing is added.
+export const glassControlLayouts=Object.freeze({
+  headerActions:Object.freeze({display:'inline-flex',alignItems:'center',gap:'8px'}),
+});
 export const glassControlTypography=Object.freeze({controlLabel:Object.freeze({fontSize:'14px',lineHeight:'20px',letterSpacing:'normal'}),searchField:Object.freeze({fontFamily:'"Inter Variable",system-ui,sans-serif',fontWeight:460,letterSpacing:'normal'})});
 
 // Opt-in product controls, using only Moerat’s documented sizing variables.

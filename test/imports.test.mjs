@@ -51,7 +51,7 @@ test('contextual presets are immutable role-specific upstream variable maps',asy
  assert.throws(()=>apply({style:{setProperty(){}}},{'--lg-toolbar-padding':'0px'}),TypeError);
 });
 
-test('central desktop, body, standalone and demo-specific roles retain scoped geometry',async()=>{const {glassControlThemes:t,glassControlGlyphSizes:g,glassControlTypography:y}=await import('@tygann/glasskit/theme');assert.deepEqual(Object.fromEntries(Object.entries(t).filter(([k])=>!['touchToolbar','touchButton','touchSegmented','compactButton'].includes(k))),{"bodyButton":{"--lg-button-height":"44px","--lg-button-padding":"14px"},"desktopButton":{"--lg-button-height":"36px","--lg-button-padding":"14px"},"desktopToolbar":{"--lg-toolbar-item-size":"36px"},"compactToolbar":{"--lg-toolbar-item-size":"26px"},"touchIconToolbar":{"--lg-toolbar-item-size":"44px","--lg-toolbar-padding":"0px"},"desktopSegmented":{"--lg-segment-height":"36px"},"menu":{"--lg-menu-row":"36px","--lg-menu-font":"400 15px/20px -apple-system,BlinkMacSystemFont,\"Inter Variable\",system-ui,sans-serif"},"touchMenu":{"--lg-menu-row":"44px","--lg-menu-font":"400 15px/20px -apple-system,BlinkMacSystemFont,\"Inter Variable\",system-ui,sans-serif"},"desktopMenu":{"--lg-menu-row":"36px","--lg-menu-font":"400 15px/20px -apple-system,BlinkMacSystemFont,\"Inter Variable\",system-ui,sans-serif"},"touchSelect":{"--lg-select-height":"44px"},"selectPopup":{"--lg-select-row":"36px"},"touchSelectPopup":{"--lg-select-row":"44px"},"menuTrigger":{"width":"44px","height":"44px","padding":"0px"},"iconButton":{"width":"36px","height":"36px","minWidth":"36px","padding":"0px"},"headerButton":{"--lg-button-height":"36px","--lg-button-padding":"14px"},"touchHeaderButton":{"--lg-button-height":"44px"},"appearanceTrigger":{"width":"36px","height":"36px","minWidth":"36px","padding":"0px"},"touchAppearanceTrigger":{"width":"44px","height":"44px","padding":"0px"},"appearanceMenu":{"--lg-menu-width":"156px"}});assert.deepEqual(g,{stockToolbar:14,compactToolbar:18,touchToolbar:23,menu:16,compactMenu:16,menuTrigger:24,select:16,appearance:20});assert.deepEqual(y.controlLabel,{fontSize:'14px',lineHeight:'20px',letterSpacing:'normal'});assert.deepEqual(y.searchField,{fontFamily:'"Inter Variable",system-ui,sans-serif',fontWeight:460,letterSpacing:'normal'});assert.equal(t.menu,t.desktopMenu);assert.ok(Object.isFrozen(g)&&Object.isFrozen(y)&&Object.isFrozen(y.controlLabel)&&Object.isFrozen(y.searchField));});
+test('central desktop, body, standalone and demo-specific roles retain scoped geometry',async()=>{const {glassControlThemes:t,glassControlGlyphSizes:g,glassControlTypography:y}=await import('@tygann/glasskit/theme');assert.deepEqual(Object.fromEntries(Object.entries(t).filter(([k])=>!['touchToolbar','touchButton','touchSegmented','compactButton'].includes(k))),{"bodyButton":{"--lg-button-height":"44px","--lg-button-padding":"14px"},"desktopButton":{"--lg-button-height":"36px","--lg-button-padding":"14px"},"desktopToolbar":{"--lg-toolbar-item-size":"36px"},"headerIconToolbar":{"--lg-toolbar-item-size":"36px","--lg-toolbar-padding":"0px"},"compactToolbar":{"--lg-toolbar-item-size":"26px"},"touchIconToolbar":{"--lg-toolbar-item-size":"44px","--lg-toolbar-padding":"0px"},"desktopSegmented":{"--lg-segment-height":"36px"},"menu":{"--lg-menu-row":"36px","--lg-menu-font":"400 15px/20px -apple-system,BlinkMacSystemFont,\"Inter Variable\",system-ui,sans-serif"},"touchMenu":{"--lg-menu-row":"44px","--lg-menu-font":"400 15px/20px -apple-system,BlinkMacSystemFont,\"Inter Variable\",system-ui,sans-serif"},"desktopMenu":{"--lg-menu-row":"36px","--lg-menu-font":"400 15px/20px -apple-system,BlinkMacSystemFont,\"Inter Variable\",system-ui,sans-serif"},"touchSelect":{"--lg-select-height":"44px"},"selectPopup":{"--lg-select-row":"36px"},"touchSelectPopup":{"--lg-select-row":"44px"},"menuTrigger":{"width":"44px","height":"44px","padding":"0px"},"iconButton":{"width":"36px","height":"36px","minWidth":"36px","padding":"0px"},"headerButton":{"--lg-button-height":"36px","--lg-button-padding":"14px"},"touchHeaderButton":{"--lg-button-height":"44px"},"appearanceTrigger":{"width":"36px","height":"36px","minWidth":"36px","padding":"0px"},"touchAppearanceTrigger":{"width":"44px","height":"44px","padding":"0px"},"appearanceMenu":{"--lg-menu-width":"156px"}});assert.deepEqual(g,{stockToolbar:14,compactToolbar:18,touchToolbar:23,menu:16,compactMenu:16,menuTrigger:24,select:16,appearance:20});assert.deepEqual(y.controlLabel,{fontSize:'14px',lineHeight:'20px',letterSpacing:'normal'});assert.deepEqual(y.searchField,{fontFamily:'"Inter Variable",system-ui,sans-serif',fontWeight:460,letterSpacing:'normal'});assert.equal(t.menu,t.desktopMenu);assert.ok(Object.isFrozen(g)&&Object.isFrozen(y)&&Object.isFrozen(y.controlLabel)&&Object.isFrozen(y.searchField));});
 
 // Exact assets from the same pinned upstream Fontsource tarball; no runtime font endpoint.
 test("optional search font is byte-identical, package-exported and licensed",()=>{
@@ -117,4 +117,27 @@ test('inline settings picker uses a plain named button and native Menu, not a hi
  assert.ok(!markup.includes('data-lg-button')&&!markup.includes('data-lg-select-trigger')&&!markup.includes('data-lg-surface'));
  const disabled=renderToStaticMarkup(createElement(GlassInlineSettingsPicker,{...props,disabled:true}));
  assert.ok(disabled.includes('disabled=""'),disabled);
+});
+
+
+test('compact header icon group uses the paired native header height without changing general toolbar roles',async()=>{
+ const {glassControlThemes:t,glassControlGlyphSizes:g}=await import('@tygann/glasskit/theme');
+ assert.deepEqual(t.headerIconToolbar,{'--lg-toolbar-item-size':'36px','--lg-toolbar-padding':'0px'});
+ assert.deepEqual(t.touchIconToolbar,{'--lg-toolbar-item-size':'44px','--lg-toolbar-padding':'0px'});
+ assert.deepEqual(t.touchToolbar,{'--lg-toolbar-item-size':'44px'});
+ assert.deepEqual(t.desktopToolbar,{'--lg-toolbar-item-size':'36px'});
+ assert.ok(Object.isFrozen(t.headerIconToolbar));
+ assert.equal(Number.parseInt(t.headerIconToolbar['--lg-toolbar-item-size']),Number.parseInt(t.headerButton['--lg-button-height']));
+ assert.equal(Number.parseInt(t.touchIconToolbar['--lg-toolbar-item-size']),Number.parseInt(t.touchHeaderButton['--lg-button-height']));
+ assert.deepEqual([g.appearance,g.compactToolbar,g.touchToolbar,g.menuTrigger],[20,18,23,24]);
+});
+
+
+test('independent header actions expose only an immutable neutral 8px layout, without modifying native control themes',async()=>{
+ const {glassControlLayouts:l,glassControlThemes:t}=await import('@tygann/glasskit/theme');
+ assert.deepEqual(l,{headerActions:{display:'inline-flex',alignItems:'center',gap:'8px'}});
+ assert.ok(Object.isFrozen(l)&&Object.isFrozen(l.headerActions));
+ assert.deepEqual(t.headerIconToolbar,{'--lg-toolbar-item-size':'36px','--lg-toolbar-padding':'0px'});
+ assert.deepEqual(t.touchIconToolbar,{'--lg-toolbar-item-size':'44px','--lg-toolbar-padding':'0px'});
+ assert.deepEqual(t.headerButton,{'--lg-button-height':'36px','--lg-button-padding':'14px'});
 });
