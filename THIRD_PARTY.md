@@ -19,3 +19,5 @@ Verified SHA-256 of exact redistributed files:
 - `8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110` — `src/fonts/files/inter-latin-ext-wght-normal.woff2`
 - `7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90` — `src/fonts/files/inter-latin-wght-normal.woff2`
 - `b3d4ae8f6a279afbc6693def1554dfdd725aa35e3fef0ded09e227c644a858be` — `src/fonts/files/inter-vietnamese-wght-normal.woff2`
+
+The inline settings picker chevron path is the exact small up/down artwork from the pinned upstream [SelectTrigger implementation](https://github.com/unzoid/liquid-glass/blob/ba3c57d7cc22e361617f862bff1e3144247c3696/packages/liquid-glass/src/react/select.tsx); the same upstream MIT notice applies. All picker glass comes from the unmodified native Menu and its radio rows.

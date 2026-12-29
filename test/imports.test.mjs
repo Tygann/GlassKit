@@ -51,7 +51,7 @@ test('contextual presets are immutable role-specific upstream variable maps',asy
  assert.throws(()=>apply({style:{setProperty(){}}},{'--lg-toolbar-padding':'0px'}),TypeError);
 });
 
-test('central desktop, body, standalone and demo-specific roles retain scoped geometry',async()=>{const {glassControlThemes:t,glassControlGlyphSizes:g,glassControlTypography:y}=await import('@tygann/glasskit/theme');assert.deepEqual(Object.fromEntries(Object.entries(t).filter(([k])=>!['touchToolbar','touchButton','touchSegmented','compactButton'].includes(k))),{"bodyButton":{"--lg-button-height":"44px","--lg-button-padding":"14px"},"desktopButton":{"--lg-button-height":"36px","--lg-button-padding":"14px"},"desktopToolbar":{"--lg-toolbar-item-size":"36px"},"compactToolbar":{"--lg-toolbar-item-size":"26px"},"touchIconToolbar":{"--lg-toolbar-item-size":"44px","--lg-toolbar-padding":"0px"},"desktopSegmented":{"--lg-segment-height":"36px"},"menu":{"--lg-menu-row":"36px","--lg-menu-font":"400 15px/20px -apple-system,BlinkMacSystemFont,\"Inter Variable\",system-ui,sans-serif"},"touchMenu":{"--lg-menu-row":"44px","--lg-menu-font":"400 15px/20px -apple-system,BlinkMacSystemFont,\"Inter Variable\",system-ui,sans-serif"},"desktopMenu":{"--lg-menu-row":"36px","--lg-menu-font":"400 15px/20px -apple-system,BlinkMacSystemFont,\"Inter Variable\",system-ui,sans-serif"},"touchSelect":{"--lg-select-height":"44px"},"selectPopup":{"--lg-select-row":"36px"},"touchSelectPopup":{"--lg-select-row":"44px"},"menuTrigger":{"width":"44px","height":"44px","padding":"0px"},"iconButton":{"width":"36px","height":"36px","minWidth":"36px","padding":"0px"}});assert.deepEqual(g,{stockToolbar:14,compactToolbar:18,touchToolbar:23,menu:16,compactMenu:16,menuTrigger:24,select:16});assert.deepEqual(y.controlLabel,{fontSize:'14px',lineHeight:'20px',letterSpacing:'normal'});assert.deepEqual(y.searchField,{fontFamily:'"Inter Variable",system-ui,sans-serif',fontWeight:460,letterSpacing:'normal'});assert.equal(t.menu,t.desktopMenu);assert.ok(Object.isFrozen(g)&&Object.isFrozen(y)&&Object.isFrozen(y.controlLabel)&&Object.isFrozen(y.searchField));});
+test('central desktop, body, standalone and demo-specific roles retain scoped geometry',async()=>{const {glassControlThemes:t,glassControlGlyphSizes:g,glassControlTypography:y}=await import('@tygann/glasskit/theme');assert.deepEqual(Object.fromEntries(Object.entries(t).filter(([k])=>!['touchToolbar','touchButton','touchSegmented','compactButton'].includes(k))),{"bodyButton":{"--lg-button-height":"44px","--lg-button-padding":"14px"},"desktopButton":{"--lg-button-height":"36px","--lg-button-padding":"14px"},"desktopToolbar":{"--lg-toolbar-item-size":"36px"},"compactToolbar":{"--lg-toolbar-item-size":"26px"},"touchIconToolbar":{"--lg-toolbar-item-size":"44px","--lg-toolbar-padding":"0px"},"desktopSegmented":{"--lg-segment-height":"36px"},"menu":{"--lg-menu-row":"36px","--lg-menu-font":"400 15px/20px -apple-system,BlinkMacSystemFont,\"Inter Variable\",system-ui,sans-serif"},"touchMenu":{"--lg-menu-row":"44px","--lg-menu-font":"400 15px/20px -apple-system,BlinkMacSystemFont,\"Inter Variable\",system-ui,sans-serif"},"desktopMenu":{"--lg-menu-row":"36px","--lg-menu-font":"400 15px/20px -apple-system,BlinkMacSystemFont,\"Inter Variable\",system-ui,sans-serif"},"touchSelect":{"--lg-select-height":"44px"},"selectPopup":{"--lg-select-row":"36px"},"touchSelectPopup":{"--lg-select-row":"44px"},"menuTrigger":{"width":"44px","height":"44px","padding":"0px"},"iconButton":{"width":"36px","height":"36px","minWidth":"36px","padding":"0px"},"headerButton":{"--lg-button-height":"36px","--lg-button-padding":"14px"},"touchHeaderButton":{"--lg-button-height":"44px"},"appearanceTrigger":{"width":"36px","height":"36px","minWidth":"36px","padding":"0px"},"touchAppearanceTrigger":{"width":"44px","height":"44px","padding":"0px"},"appearanceMenu":{"--lg-menu-width":"156px"}});assert.deepEqual(g,{stockToolbar:14,compactToolbar:18,touchToolbar:23,menu:16,compactMenu:16,menuTrigger:24,select:16,appearance:20});assert.deepEqual(y.controlLabel,{fontSize:'14px',lineHeight:'20px',letterSpacing:'normal'});assert.deepEqual(y.searchField,{fontFamily:'"Inter Variable",system-ui,sans-serif',fontWeight:460,letterSpacing:'normal'});assert.equal(t.menu,t.desktopMenu);assert.ok(Object.isFrozen(g)&&Object.isFrozen(y)&&Object.isFrozen(y.controlLabel)&&Object.isFrozen(y.searchField));});
 
 // Exact assets from the same pinned upstream Fontsource tarball; no runtime font endpoint.
 test("optional search font is byte-identical, package-exported and licensed",()=>{
@@ -64,4 +64,57 @@ test("optional search font is byte-identical, package-exported and licensed",()=
  assert.equal([...css.matchAll(/@font-face/g)].length,7);assert.doesNotMatch(css,/https?:|@import/);
  assert.match(fs.readFileSync(new URL("../licenses/inter-OFL.txt",import.meta.url),"utf8"),/SIL OPEN FONT LICENSE Version 1.1/);
  assert.deepEqual(fs.readFileSync(new URL("../demo/public/LICENSE-inter.txt",import.meta.url)),fs.readFileSync(new URL("../licenses/inter-OFL.txt",import.meta.url)));
+});
+
+
+test('header pairs alias the verified native contexts; appearance SVG preserves exact artwork',async()=>{
+ const {glassControlThemes:t,glassControlGlyphSizes:g}=await import('@tygann/glasskit/theme');
+ const {GlassAppearanceGlyph}=await import('@tygann/glasskit/appearance');
+ const {createElement}=await import('react');
+ const {renderToStaticMarkup}=await import('react-dom/server');
+ assert.equal(t.headerButton,t.desktopButton);
+ assert.equal(t.touchHeaderButton,t.touchButton);
+ assert.equal(t.appearanceTrigger,t.iconButton);
+ assert.equal(t.touchAppearanceTrigger,t.menuTrigger);
+ assert.deepEqual(t.appearanceMenu,{'--lg-menu-width':'156px'});
+ assert.equal(Object.hasOwn(t.menu,'--lg-menu-width'),false,'generic command menus retain stock width');
+ assert.equal(g.appearance,20);assert.equal(g.menuTrigger,24);assert.equal(g.menu,16);
+ const modes={
+  auto:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16',
+  light:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  dark:'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'
+ };
+ for(const [mode,path]of Object.entries(modes))for(const [context,size]of [['trigger',20],['menu',16]]){
+  const html=renderToStaticMarkup(createElement(GlassAppearanceGlyph,{mode,context,'data-consumer-glyph':'yes',style:{color:'inherit'},width:999,height:999,viewBox:'0 0 1 1'}));
+  assert.ok(html.includes('data-glasskit-appearance-glyph=""')&&html.includes('data-mode="'+mode+'"')&&html.includes('data-context="'+context+'"'));
+  assert.ok(html.includes('data-consumer-glyph="yes"'));
+  assert.ok(html.includes('viewBox="0 0 24 24"')&&html.includes('width="'+size+'"')&&html.includes('height="'+size+'"'));
+  assert.ok(html.includes('width:'+size+'px')&&html.includes('height:'+size+'px'));
+  assert.ok(html.includes('aria-hidden="true"')&&html.includes('focusable="false"'));
+  assert.ok(html.includes('stroke="currentColor"')&&html.includes('stroke-width="2"')&&html.includes('d="'+path+'"'));
+  assert.equal(html.includes('data-auto-half'),mode==='auto');
+  if(mode==='auto')assert.ok(html.includes('d="M12 4a8 8 0 1 0 0 16z" fill="currentColor" stroke="none"'));
+  assert.ok(!html.includes('tabindex=')&&!html.includes('role='));
+ }
+ assert.throws(()=>renderToStaticMarkup(createElement(GlassAppearanceGlyph,{mode:'other'})),/Unknown appearance mode/);
+ assert.throws(()=>renderToStaticMarkup(createElement(GlassAppearanceGlyph,{context:'other'})),/Unknown appearance glyph context/);
+});
+
+
+test('inline settings picker uses a plain named button and native Menu, not a hidden Select surface',async()=>{
+ const {GlassInlineSettingsPicker}=await import('@tygann/glasskit/settings');
+ const {createElement}=await import('react');
+ const {renderToStaticMarkup}=await import('react-dom/server');
+ const props={label:'App theme',value:'system',options:[{value:'system',label:'System'},{value:'light',label:'Light'},{value:'dark',label:'Dark'}],onValueChange:()=>{}};
+ const markup=renderToStaticMarkup(createElement(GlassInlineSettingsPicker,props));
+ assert.ok(markup.startsWith('<button '),markup);
+ assert.ok(markup.includes('type="button"')&&markup.includes('aria-label="App theme: System"')&&markup.includes('aria-haspopup="menu"'));
+ assert.ok(markup.includes('aria-expanded="false"')&&markup.includes('data-glasskit-inline-picker-trigger=""'));
+ assert.ok(markup.includes('background:none')&&markup.includes('min-height:28px')&&markup.includes('min-width:44px'));
+ assert.ok(markup.includes('data-glasskit-inline-picker-value="">System</span>'));
+ assert.ok(markup.includes('data-glasskit-inline-picker-chevron=""')&&markup.includes('width="14"')&&markup.includes('height="14"'));
+ assert.ok(markup.includes('d="M7.5 9.5L12 5L16.5 9.5M7.5 14.5L12 19L16.5 14.5"'));
+ assert.ok(!markup.includes('data-lg-button')&&!markup.includes('data-lg-select-trigger')&&!markup.includes('data-lg-surface'));
+ const disabled=renderToStaticMarkup(createElement(GlassInlineSettingsPicker,{...props,disabled:true}));
+ assert.ok(disabled.includes('disabled=""'),disabled);
 });

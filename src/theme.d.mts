@@ -18,8 +18,13 @@ export declare const glassControlThemes: Readonly<{
   touchSelectPopup:Readonly<{"--lg-select-row":"44px"}>;
   menuTrigger:Readonly<{"width":"44px";"height":"44px";"padding":"0px"}>;
   iconButton:Readonly<{"width":"36px";"height":"36px";"minWidth":"36px";"padding":"0px"}>;
+  headerButton:Readonly<{"--lg-button-height":"36px";"--lg-button-padding":"14px"}>;
+  touchHeaderButton:Readonly<{"--lg-button-height":"44px"}>;
+  appearanceTrigger:Readonly<{"width":"36px";"height":"36px";"minWidth":"36px";"padding":"0px"}>;
+  touchAppearanceTrigger:Readonly<{"width":"44px";"height":"44px";"padding":"0px"}>;
+  appearanceMenu:Readonly<{"--lg-menu-width":"156px"}>;
 }>;
-export declare const glassControlGlyphSizes:Readonly<{stockToolbar:14;compactToolbar:18;touchToolbar:23;menu:16;compactMenu:16;menuTrigger:24;select:16}>;
+export declare const glassControlGlyphSizes:Readonly<{stockToolbar:14;compactToolbar:18;touchToolbar:23;menu:16;compactMenu:16;menuTrigger:24;select:16;appearance:20}>;
 export declare const glassControlTypography:Readonly<{controlLabel:Readonly<{fontSize:'14px';lineHeight:'20px';letterSpacing:'normal'}>;searchField:Readonly<{fontFamily:'"Inter Variable",system-ui,sans-serif';fontWeight:460;letterSpacing:'normal'}>}>;
 export type GlassControlThemeName=keyof typeof glassControlThemes;
 export type GlassControlTheme=typeof glassControlThemes[GlassControlThemeName];
