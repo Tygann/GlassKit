@@ -2,7 +2,7 @@
 
 One thin, framework-independent dependency boundary for the **actual** Moerat Liquid Glass upstream kit. The package re-exports the upstream JavaScript and React APIs without a custom renderer, optics, or CSS fallback. Three thin prop adapters set shared dropdown density and search typography; all rendering and behavior remain upstream. An explicit, opt-in shared product-control sizing context uses only upstream documented custom properties. The upstream renderer handles genuine WebGL2 when supported and its own fallback elsewhere.
 
-**Version 0.2.4 candidate**: [exact upstream commit ba3c57d7](https://github.com/unzoid/liquid-glass/tree/ba3c57d7cc22e361617f862bff1e3144247c3696). The public npm `@moerat/liquid-glass@0.1.0` is an older distribution with a different API. We pin the built artifact of the reviewed commit instead; see [provenance](THIRD_PARTY.md). No package is published to npm. Use the exact reviewed GlassKit Git commit in each consumer's lockfile, not a floating branch. The upstream tarball is a local, integrity-locked dependency bundled during packaging so installing the pinned Git package never silently resolves the older npm release.
+**Version 0.2.5 candidate**: [exact upstream commit ba3c57d7](https://github.com/unzoid/liquid-glass/tree/ba3c57d7cc22e361617f862bff1e3144247c3696). The public npm `@moerat/liquid-glass@0.1.0` is an older distribution with a different API. We pin the built artifact of the reviewed commit instead; see [provenance](THIRD_PARTY.md). No package is published to npm. Use the exact reviewed GlassKit Git commit in each consumer's lockfile, not a floating branch. The upstream tarball is a local, integrity-locked dependency bundled during packaging so installing the pinned Git package never silently resolves the older npm release.
 
 The earlier GlassKit v0.1 baked implementation is preserved at exact Git commit `3ae2c983bd1f5bdecbb50e98c6902aef8c427ade`. This is a breaking replacement: retire its former factories and CSS only in a separately reviewed consumer migration.
 
@@ -92,8 +92,51 @@ Use the shared counterpart roles for utility and text actions in a header: `head
 `appearanceTrigger` are 36px on desktop; `touchHeaderButton` / `touchAppearanceTrigger`
 are 44px when the consuming header needs a touch target. The ordinary header text button uses
 14px desktop / native 10px touch horizontal padding, with optional `controlLabel` typography.
-Body CTAs still use `bodyButton`44/14. Actual More buttons still use `menuTrigger`44/24; a
-real grouped toolbar still uses its appropriate shared toolbar context, with its original inset/gap.
+Body CTAs still use `bodyButton`44/14. Actual More buttons still use `menuTrigger`44/24.
+For a real compact header icon group, choose `headerIconToolbar` on a fine pointer (36px
+item, zero toolbar inset) and existing `touchIconToolbar` for a coarse/touch pointer (44px
+item, zero toolbar inset). The native 4px toolbar gap makes a two-item group 76×36 or
+92×44 respectively, matching the adjacent standalone header control height without
+stacking a second margin. Choose the role for the pointer, not merely a narrow viewport: reserve the
+36px group for a known fine pointer without a coarse pointer capability, and keep mixed,
+unknown and touch-capable targets at 44px. Use the shared Appearance glyph20, and normal compactToolbar18
+or touchToolbar23 artwork for the companion navigation tool. Other genuine grouped tools
+(e.g. map or music controls) retain their existing native toolbar inset and gap, rather than
+applying this context globally.
+
+For a coordinated fine-pointer header row, use `headerSegmented` (32px native segment item
+plus the stock 2px inset on either side gives 36px outer face), `headerUtilityTrigger`
+(an alias of the 36px stock icon-button context), and `headerIconToolbar` for existing
+header toolbar actions. On coarse, mixed or unknown pointers, use `touchSegmented` (44px
+item with its native inset), `touchHeaderUtilityTrigger` (44px) and `touchIconToolbar`
+(44px). A touch segment's 48px outer face is intentional: the actual target must remain
+44px and its native selection inset is preserved. Do not change general `desktopSegmented`
+or generic `menuTrigger`/More to achieve header alignment.
+
+`glassControlGlyphSizes.headerUtilityTrigger`20 and `touchHeaderUtilityTrigger`24 are
+nominal header command symbols; keep the supplied viewBox intact. For full-canvas artwork
+in an existing header toolbar (such as a private account photo), use the separate
+`glassControlArtworkSlots.headerIconToolbar`28 or `touchIconToolbar`36 to keep a consistent
+4px optical inset from the 36px or 44px face. These are content dimensions only: keep
+native material, menu semantics, image privacy/exclusions, and intrinsic transparent
+artwork bounds. Do not manufacture an empty toolbar or change a generic More control
+solely to get a hover effect.
+
+When adjacent header actions are independent pieces of glass (for example a standalone
+Appearance button and Contact), opt into `glassControlLayouts.headerActions` on their
+**neutral layout wrapper**. It is simply `inline-flex`, centered vertically, with an 8px gap:
+
+```jsx
+import { glassControlLayouts } from '@tygann/glasskit/theme';
+<div style={glassControlLayouts.headerActions}>
+  {/* Existing independent stock glass controls */}
+</div>
+```
+
+Keep ordinary text navigation links outside this wrapper with the application's existing
+spacing. This does not make a `GlassGroup`, add an extra surface, merge the glass, alter
+standalone roles or add a hover effect. A true shared toolbar still uses its native 4px gap;
+do not apply the independent-actions layout to its internal items.
 
 `GlassAppearanceGlyph` is decorative, 20px in a trigger and 16px in a menu row. It uses one
 reviewed 24×24 coordinate system, including the half-filled Auto symbol; the glyph color
@@ -131,7 +174,55 @@ omitted for Moerat's native over-trigger morph. A menu inside a true grouped too
 renders a `GlassToolbarButton` as its trigger, uses that toolbar's role and the same
 appearance glyph. No global popup width, radius, renderer, fallback or generic menu behavior
 is changed. These roles are for the tested short Appearance choices, not a width rule for
-a translated label or arbitrary command list; wider content must use the native width prop.
+a translated label or arbitrary command list; use the native width prop or a content-fit profile below.
+
+## Content-fit native Menu profiles
+
+Use `glassMenuProfiles` from `@tygann/glasskit/theme` only where content-fit
+is appropriate. Moerat's documented popup width variable accepts CSS widths;
+the opt-in `max-content` value fits the actual labels and retains the native
+viewport cap (8px per side), native morph and stock scroll behavior.
+
+- `actions`: purely command rows and headings align at 16px on both sides
+  rather than reserving the 38px leading selection lane. Use this only when
+  none of the rows are radio/checkbox choices.
+- `selection` and `mixed`: content-fit, with native row/heading insets and
+  the leading checkmark lane intact. Use the real native
+  `role="menuitemradio"` / `role="menuitemcheckbox"` and `checked` props.
+- `submenu`: preserves stock popup width and row/heading styles so native
+  stacked menus keep the parent-panel width through their morph. Use
+  native `GlassMenuSubmenuTrigger` for the actual trailing chevron. A wholly
+  command-only hierarchy can opt into `actions.row` and `actions.heading`
+  while keeping the native stack width; mixed/radio hierarchies keep the
+  stock selection lane.
+
+Use the profile label style on an ordinary React child and explicitly pass
+the menu item's native `label` prop to retain native keyboard typeahead.
+The child wraps only when needed for long/localized labels or large text;
+native row min-height, focus, checkmarks and hit targets remain intact.
+The styles are optional, not global changes, and do not replace Moerat's
+renderer. For example:
+
+```jsx
+import { GlassMenu, GlassMenuTrigger, GlassMenuPopup, GlassMenuHeading, GlassMenuItem } from '@tygann/glasskit/react';
+import { glassMenuProfiles } from '@tygann/glasskit/theme';
+const profile = glassMenuProfiles.actions;
+
+<GlassMenu>
+  <GlassMenuTrigger>Commands</GlassMenuTrigger>
+  <GlassMenuPopup style={profile.popup}>
+    <GlassMenuHeading style={profile.heading}>Actions</GlassMenuHeading>
+    {commands.map(({label, icon, run})=>(
+      <GlassMenuItem key={label} icon={icon} label={label} style={profile.row} onSelect={run}>
+        <span style={profile.label}>{label}</span>
+      </GlassMenuItem>
+    ))}
+  </GlassMenuPopup>
+</GlassMenu>
+```
+
+Keep fixed-width Appearance156, explicit numeric widths for special layouts,
+generic Menu defaults, and standalone Select unchanged.
 
 ## Inline settings picker
 

@@ -13,9 +13,16 @@ export const glassControlThemes=Object.freeze({
   bodyButton:Object.freeze({"--lg-button-height":"44px","--lg-button-padding":"14px"}),
   desktopButton,
   desktopToolbar:Object.freeze({"--lg-toolbar-item-size":"36px"}),
+  // Compact fine-pointer header icons share the 36px standalone header height.
+  // Keep native toolbar gap, geometry, highlight and menu morph; remove only
+  // the additional toolbar inset. Coarse/touch uses touchIconToolbar (44px).
+  headerIconToolbar:Object.freeze({"--lg-toolbar-item-size":"36px","--lg-toolbar-padding":"0px"}),
   compactToolbar:Object.freeze({"--lg-toolbar-item-size":"26px"}),
   touchIconToolbar:Object.freeze({"--lg-toolbar-item-size":"44px","--lg-toolbar-padding":"0px"}),
   desktopSegmented:Object.freeze({"--lg-segment-height":"36px"}),
+  // Header-row desktop surface: native segmented 2px inset stays on each side.
+  // Touch retains its existing 44px item and native inset.
+  headerSegmented:Object.freeze({"--lg-segment-height":"32px"}),
   menu,
   desktopMenu:menu,
   touchMenu:Object.freeze({'--lg-menu-row':'44px','--lg-menu-font':menuFont}),
@@ -30,12 +37,38 @@ export const glassControlThemes=Object.freeze({
   touchHeaderButton:touchButton,
   appearanceTrigger:iconButton,
   touchAppearanceTrigger:menuTrigger,
+  // A contextual header utility (e.g. compact More); generic More stays 44/24.
+  headerUtilityTrigger:iconButton,
+  touchHeaderUtilityTrigger:menuTrigger,
   // Three short appearance choices; wider command/navigation menus remain stock.
   appearanceMenu:Object.freeze({'--lg-menu-width':'156px'}),
 });
 
 // Shared content dimensions, not optical variables; apply only to consumer-owned artwork or labels.
-export const glassControlGlyphSizes=Object.freeze({stockToolbar:14,compactToolbar:18,touchToolbar:23,menu:16,compactMenu:16,menuTrigger:24,select:16,appearance:20});
+export const glassControlGlyphSizes=Object.freeze({stockToolbar:14,compactToolbar:18,touchToolbar:23,menu:16,compactMenu:16,menuTrigger:24,select:16,appearance:20,headerUtilityTrigger:20,touchHeaderUtilityTrigger:24});
+// Full-canvas artwork in the associated native header face. Preserve its intrinsic
+// viewBox/transparent bounds; use nominal glyph sizes for ordinary symbols.
+export const glassControlArtworkSlots=Object.freeze({headerIconToolbar:28,touchIconToolbar:36});
+// Neutral composition for adjacent, independent header controls. No glass,
+// merging, pointer behavior, geometry, or global navigation spacing is added.
+export const glassControlLayouts=Object.freeze({
+  headerActions:Object.freeze({display:'inline-flex',alignItems:'center',gap:'8px'}),
+});
+// Opt-in semantic menu layouts using the native popup width variable and
+// the public row/heading style and label-child APIs. The stock viewport cap,
+// animation, selection and submenu stack behavior are untouched.
+const nativeMenuStyle=Object.freeze({});
+const contentFitPopup=Object.freeze({'--lg-menu-width':'max-content'});
+const wrapMenuLabel=Object.freeze({display:'block',whiteSpace:'normal',overflowWrap:'anywhere'});
+const selectionMenuProfile=Object.freeze({popup:contentFitPopup,row:nativeMenuStyle,heading:nativeMenuStyle,label:wrapMenuLabel});
+export const glassMenuProfiles=Object.freeze({
+  actions:Object.freeze({popup:contentFitPopup,row:Object.freeze({paddingInlineStart:'16px'}),heading:Object.freeze({paddingInlineStart:'16px',paddingInlineEnd:'16px'}),label:wrapMenuLabel}),
+  selection:selectionMenuProfile,
+  mixed:selectionMenuProfile,
+  // Stacked menus share the native parent-panel width; do not resize mid-morph.
+  // A wholly command-only hierarchy may opt into actions.row and heading.
+  submenu:Object.freeze({popup:nativeMenuStyle,row:nativeMenuStyle,heading:nativeMenuStyle,label:wrapMenuLabel}),
+});
 export const glassControlTypography=Object.freeze({controlLabel:Object.freeze({fontSize:'14px',lineHeight:'20px',letterSpacing:'normal'}),searchField:Object.freeze({fontFamily:'"Inter Variable",system-ui,sans-serif',fontWeight:460,letterSpacing:'normal'})});
 
 // Opt-in product controls, using only Moerat’s documented sizing variables.
