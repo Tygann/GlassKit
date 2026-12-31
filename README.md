@@ -338,7 +338,9 @@ also exposes inherited `--gk-live-*` material tokens under
 without changing geometry, semantics or paint on the host. Existing
 `data-gk-live-glass` controls still own their original material/geometry.
 
-Live Glass surfaces and native-face adapters consume the same
-`--gk-live-depth` token as their single soft outer/inset shadow. This provides
-a broad directional sheen (no discrete cap stroke or dark hairline) across
+Live Glass surfaces and native-face adapters share the same outer
+`--gk-live-depth`, broad inset `--gk-live-sheen` and directional
+`--gk-live-sheen-mask` tokens. Apply the mask only to the decorative inset
+sheen, never to the body, content or hit area. The smooth cap-to-side fade
+retains the broad highlight without a discrete stroke or dark hairline across
 map controls, buttons, capsules and popups. Stock Glass remains unchanged.
