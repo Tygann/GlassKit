@@ -6,7 +6,6 @@
   --gk-live-rim-bottom:rgba(255,255,255,.68);
   --gk-live-rim-side:rgba(0,0,0,.08);
   --gk-live-hairline:rgba(0,0,0,.27);
-  --gk-live-hairline-cap:rgba(0,0,0,.05);
   --gk-live-edge-cap:50%;
   --gk-live-hover:rgba(255,255,255,.22);--gk-live-press:rgba(0,30,60,.10);
   position:relative;isolation:isolate;box-sizing:border-box;border-radius:999px;color:var(--gk-live-ink);background:var(--gk-live-fill);
@@ -16,14 +15,14 @@
 [data-gk-live-glass][data-appearance="dark"]{
   --gk-live-ink:#f7f8fa;--gk-live-fill:rgba(63,63,63,.63);
   --gk-live-tone-ramp:blur(10px) saturate(2.2) brightness(1.6);
-  --gk-live-bevel:rgba(240,250,255,.10);--gk-live-rim-top:rgba(245,252,255,.25);--gk-live-rim-bottom:rgba(235,251,255,.25);--gk-live-rim-side:rgba(0,0,0,.30);--gk-live-hairline:rgba(0,0,0,.52);--gk-live-hairline-cap:rgba(0,0,0,.08);
+  --gk-live-bevel:rgba(240,250,255,.10);--gk-live-rim-top:rgba(245,252,255,.25);--gk-live-rim-bottom:rgba(235,251,255,.25);--gk-live-rim-side:rgba(0,0,0,.30);--gk-live-hairline:rgba(0,0,0,.52);
   --gk-live-hover:rgba(255,255,255,.06);--gk-live-press:rgba(0,0,0,.14);
 }
 @media(prefers-color-scheme:dark){
   [data-gk-live-glass][data-appearance="auto"]{
     --gk-live-ink:#f7f8fa;--gk-live-fill:rgba(63,63,63,.63);
     --gk-live-tone-ramp:blur(10px) saturate(2.2) brightness(1.6);
-    --gk-live-bevel:rgba(240,250,255,.10);--gk-live-rim-top:rgba(245,252,255,.25);--gk-live-rim-bottom:rgba(235,251,255,.25);--gk-live-rim-side:rgba(0,0,0,.30);--gk-live-hairline:rgba(0,0,0,.52);--gk-live-hairline-cap:rgba(0,0,0,.08);
+    --gk-live-bevel:rgba(240,250,255,.10);--gk-live-rim-top:rgba(245,252,255,.25);--gk-live-rim-bottom:rgba(235,251,255,.25);--gk-live-rim-side:rgba(0,0,0,.30);--gk-live-hairline:rgba(0,0,0,.52);
     --gk-live-hover:rgba(255,255,255,.06);--gk-live-press:rgba(0,0,0,.14);
   }
 }
@@ -36,10 +35,11 @@
 [data-gk-live-glass][hidden],[data-gk-live-item][hidden]{display:none!important}
 /* Approximate the stock normal-based cubic shine with concentrated cap
    highlights, not a continuous white outline. The separate outer hairline
-   darkens the flanks; cap length is radius-based on tall toolbar capsules. */
+   darkens only the near-horizontal normal (side flanks), never the cap.
+   Radius-based cap exclusion leaves the existing bright inner cap untouched. */
 [data-gk-live-glass]::before,[data-gk-live-glass]::after{content:"";position:absolute;border-radius:inherit;padding:1px;pointer-events:none;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
 [data-gk-live-glass]::before{inset:0;background:linear-gradient(180deg,var(--gk-live-rim-top),color-mix(in srgb,var(--gk-live-rim-top) 42%,transparent) calc(var(--gk-live-edge-cap)*.25),color-mix(in srgb,var(--gk-live-rim-top) 12%,transparent) calc(var(--gk-live-edge-cap)*.5),var(--gk-live-rim-side) var(--gk-live-edge-cap),var(--gk-live-rim-side) calc(100% - var(--gk-live-edge-cap)),color-mix(in srgb,var(--gk-live-rim-bottom) 12%,transparent) calc(100% - var(--gk-live-edge-cap)*.5),color-mix(in srgb,var(--gk-live-rim-bottom) 42%,transparent) calc(100% - var(--gk-live-edge-cap)*.25),var(--gk-live-rim-bottom))}
-[data-gk-live-glass]::after{inset:-1px;z-index:-1;background:linear-gradient(180deg,var(--gk-live-hairline-cap),var(--gk-live-hairline) var(--gk-live-edge-cap),var(--gk-live-hairline) calc(100% - var(--gk-live-edge-cap)),var(--gk-live-hairline-cap))}
+[data-gk-live-glass]::after{inset:-1px;z-index:-1;background:linear-gradient(180deg,transparent calc(var(--gk-live-edge-cap)*.62),color-mix(in srgb,var(--gk-live-hairline) 28%,transparent) calc(var(--gk-live-edge-cap)*.82),var(--gk-live-hairline) var(--gk-live-edge-cap),var(--gk-live-hairline) calc(100% - var(--gk-live-edge-cap)),color-mix(in srgb,var(--gk-live-hairline) 28%,transparent) calc(100% - var(--gk-live-edge-cap)*.82),transparent calc(100% - var(--gk-live-edge-cap)*.62))}
 [data-gk-live-item]{appearance:none;-webkit-appearance:none;position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--lg-toolbar-item-size,22px);height:var(--lg-toolbar-item-size,22px);min-width:var(--lg-toolbar-item-size,22px);border:0;padding:0;margin:0;background:transparent;border-radius:999px;color:inherit;cursor:pointer;font:inherit;transition:background-color .14s ease,transform .14s ease;touch-action:manipulation}
 @media(hover:hover){[data-gk-live-item]:not(:disabled):hover{background:var(--gk-live-hover)}}
 [data-gk-live-item]:not(:disabled):active{background:var(--gk-live-press);transform:scale(.96)}
