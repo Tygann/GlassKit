@@ -58,3 +58,18 @@
 
 /* Native-component adapters consume only inherited tokens here. No control geometry, paint or DOM is applied by this marker. */
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){[data-gk-live-native]{--gk-live-fill:#f8fafd;--gk-live-tone-ramp:none}[data-gk-live-native="dark"]{--gk-live-fill:#161a20}@media(prefers-color-scheme:dark){[data-gk-live-native="auto"]{--gk-live-fill:#161a20}}}
+
+/* Native faces use a broad, inward sheen, not the separate 1px cap used by
+   the reviewed live map controls. The upstream finish has a 6px directional
+   sheen; these soft inset shadows approximate that rounded volume without
+   its contrast-dependent dark hairline. Paint only when an adapter consumes
+   this token. The approved map face and its edge stay exactly unchanged. */
+[data-gk-live-native]{
+  --gk-live-native-depth:0 3px 9px rgba(7,21,30,.12),inset 0 2px 5px rgba(255,255,255,.45),inset 0 -2px 5px rgba(255,255,255,.38);
+}
+[data-gk-live-native="dark"]{
+  --gk-live-native-depth:0 3px 9px rgba(7,21,30,.12),inset 0 2px 5px rgba(245,252,255,.19),inset 0 -2px 5px rgba(235,251,255,.17);
+}
+@media(prefers-color-scheme:dark){[data-gk-live-native="auto"]{
+  --gk-live-native-depth:0 3px 9px rgba(7,21,30,.12),inset 0 2px 5px rgba(245,252,255,.19),inset 0 -2px 5px rgba(235,251,255,.17);
+}}

@@ -173,3 +173,5 @@ test('native live-material marker shares exact tokens without applying control g
  assert.doesNotMatch(tokens,/(?:^|;)\s*(?:position|isolation|box-sizing|border-radius|background|backdrop-filter|box-shadow|color):/);
  assert.match(css,/:is\(\[data-gk-live-glass\]\[data-appearance="dark"\],\[data-gk-live-native="dark"\]\)\{\s*--gk-live-ink:#f7f8fa;--gk-live-fill:rgba\(63,63,63,\.63\)/);
 });
+
+test('native depth is a token-only soft sheen and does not change the approved map face',()=>{const css=fs.readFileSync(new URL('../src/live.css',import.meta.url),'utf8');assert.match(css,/\[data-gk-live-native\]\{\s*--gk-live-native-depth:0 3px 9px rgba\(7,21,30,\.12\),inset 0 2px 5px rgba\(255,255,255,\.45\),inset 0 -2px 5px rgba\(255,255,255,\.38\);/);assert.match(css,/\[data-gk-live-native="dark"\]\{\s*--gk-live-native-depth:0 3px 9px rgba\(7,21,30,\.12\),inset 0 2px 5px rgba\(245,252,255,\.19\),inset 0 -2px 5px rgba\(235,251,255,\.17\);/);assert.doesNotMatch(css,/\[data-gk-live-glass\][^{]*\{[^}]*--gk-live-native-depth/);});

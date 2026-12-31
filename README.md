@@ -337,3 +337,7 @@ also exposes inherited `--gk-live-*` material tokens under
 `data-gk-live-native="light|dark|auto"`. This marker assigns tokens only,
 without changing geometry, semantics or paint on the host. Existing
 `data-gk-live-glass` controls still own their original material/geometry.
+
+Native-face adapters may consume `--gk-live-native-depth` as their single
+soft outer/inset shadow. It provides a broad directional sheen (no discrete
+cap stroke or dark hairline) without changing the existing map surface.
