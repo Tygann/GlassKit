@@ -1,0 +1,65 @@
+/* Live Glass: one shared material for real browser-composited surfaces
+   and opted-in Moerat native faces. Stock Glass is not changed. The broad
+   soft inset depth approximates Moerat's 6px directional sheen without
+   a high-frequency cap stroke or contrast-dependent dark hairline. */
+:is([data-gk-live-glass],[data-gk-live-native]){
+  --gk-live-fill:rgba(248,248,248,.55); --gk-live-ink:#17202b;
+  --gk-live-tone-ramp:blur(10px) saturate(1.2);
+  --gk-live-depth:0 3px 9px rgba(7,21,30,.12);
+  --gk-live-sheen:inset 0 2px 5px rgba(255,255,255,.39),inset 0 -2px 5px rgba(255,255,255,.33);
+  /* Broad, directional paint only: full near the caps, smoothly feathered
+     toward an 18% side sheen. The 24px cap limit also fits vertical groups
+     without stretching the highlight across the whole surface. */
+  --gk-live-sheen-cap:min(50%,24px);
+  --gk-live-sheen-mask:linear-gradient(to bottom,#000 0%,#000 calc(var(--gk-live-sheen-cap)*.22),rgba(0,0,0,.72) calc(var(--gk-live-sheen-cap)*.40),rgba(0,0,0,.36) calc(var(--gk-live-sheen-cap)*.62),rgba(0,0,0,.18) var(--gk-live-sheen-cap),rgba(0,0,0,.18) calc(100% - var(--gk-live-sheen-cap)),rgba(0,0,0,.36) calc(100% - var(--gk-live-sheen-cap)*.62),rgba(0,0,0,.72) calc(100% - var(--gk-live-sheen-cap)*.40),#000 calc(100% - var(--gk-live-sheen-cap)*.22),#000 100%);
+  --gk-live-hover:rgba(255,255,255,.22);--gk-live-press:rgba(0,30,60,.10);
+}
+[data-gk-live-glass]{
+  position:relative;isolation:isolate;box-sizing:border-box;border-radius:999px;color:var(--gk-live-ink);background:var(--gk-live-fill);
+  -webkit-backdrop-filter:var(--gk-live-tone-ramp);backdrop-filter:var(--gk-live-tone-ramp);
+  box-shadow:var(--gk-live-depth);
+}
+:is([data-gk-live-glass][data-appearance="dark"],[data-gk-live-native="dark"]){
+  --gk-live-ink:#f7f8fa;--gk-live-fill:rgba(63,63,63,.63);
+  --gk-live-tone-ramp:blur(10px) saturate(2.2) brightness(1.6);
+  --gk-live-sheen:inset 0 2px 5px rgba(245,252,255,.165),inset 0 -2px 5px rgba(235,251,255,.145);
+  --gk-live-hover:rgba(255,255,255,.06);--gk-live-press:rgba(0,0,0,.14);
+}
+@media(prefers-color-scheme:dark){
+  :is([data-gk-live-glass][data-appearance="auto"],[data-gk-live-native="auto"]){
+    --gk-live-ink:#f7f8fa;--gk-live-fill:rgba(63,63,63,.63);
+    --gk-live-tone-ramp:blur(10px) saturate(2.2) brightness(1.6);
+    --gk-live-sheen:inset 0 2px 5px rgba(245,252,255,.165),inset 0 -2px 5px rgba(235,251,255,.145);
+    --gk-live-hover:rgba(255,255,255,.06);--gk-live-press:rgba(0,0,0,.14);
+  }
+}
+/* The neutral, translucent face caps luminance even when a live source is
+   not filterable by the browser. Native blur/saturation/brightness refine the
+   stock-matched color where compositing is available. The base is never transparent
+   enough for icon contrast to depend on a browser actually painting its filter. */
+[data-gk-live-toolbar]{display:inline-flex;align-items:center;justify-content:center;padding:var(--lg-toolbar-padding,3px);gap:var(--lg-toolbar-gap,4px)}
+[data-gk-live-toolbar][data-orientation="vertical"]{flex-direction:column}
+[data-gk-live-glass][hidden],[data-gk-live-item][hidden]{display:none!important}
+/* Mask only the broad inset sheen. The live body, outer shadow, labels,
+   focus and hit targets are not masked or otherwise changed. */
+[data-gk-live-glass]::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:var(--gk-live-sheen);-webkit-mask-image:var(--gk-live-sheen-mask);mask-image:var(--gk-live-sheen-mask)}
+[data-gk-live-item]{appearance:none;-webkit-appearance:none;position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--lg-toolbar-item-size,22px);height:var(--lg-toolbar-item-size,22px);min-width:var(--lg-toolbar-item-size,22px);border:0;padding:0;margin:0;background:transparent;border-radius:999px;color:inherit;cursor:pointer;font:inherit;transition:background-color .14s ease,transform .14s ease;touch-action:manipulation}
+@media(hover:hover){[data-gk-live-item]:not(:disabled):hover{background:var(--gk-live-hover)}}
+[data-gk-live-item]:not(:disabled):active{background:var(--gk-live-press);transform:scale(.96)}
+[data-gk-live-item]:focus-visible{outline:2px solid Highlight;outline-offset:-3px}
+[data-gk-live-item][aria-pressed="true"]{color:#005bbf;background:rgba(255,255,255,.45)}
+[data-gk-live-glass][data-appearance="dark"] [data-gk-live-item][aria-pressed="true"]{color:#83c4ff;background:rgba(0,0,0,.38)}
+@media(prefers-color-scheme:dark){[data-gk-live-glass][data-appearance="auto"] [data-gk-live-item][aria-pressed="true"]{color:#83c4ff;background:rgba(0,0,0,.38)}}
+[data-gk-live-item]:disabled{opacity:.45;cursor:default}
+@supports not (backdrop-filter:blur(1px)){@supports not (-webkit-backdrop-filter:blur(1px)){
+  :is([data-gk-live-glass],[data-gk-live-native]){--gk-live-fill:rgba(248,250,253,.91)}
+  :is([data-gk-live-glass][data-appearance="dark"],[data-gk-live-native="dark"]){--gk-live-fill:rgba(22,26,32,.91)}
+  @media(prefers-color-scheme:dark){:is([data-gk-live-glass][data-appearance="auto"],[data-gk-live-native="auto"]){--gk-live-fill:rgba(22,26,32,.91)}}
+}}
+@media(prefers-reduced-motion:reduce){[data-gk-live-item]{transition:none;transform:none!important}}
+@media(forced-colors:active){[data-gk-live-glass]{background:Canvas;color:CanvasText;outline:1px solid CanvasText;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}[data-gk-live-glass]::before{display:none}[data-gk-live-item][aria-pressed="true"]{background:Highlight;color:HighlightText;forced-color-adjust:none}[data-gk-live-item]:disabled{color:GrayText;opacity:1}}
+@media(prefers-reduced-transparency:reduce){[data-gk-live-glass]{backdrop-filter:none;-webkit-backdrop-filter:none;--gk-live-fill:#f8fafd}[data-gk-live-glass][data-appearance="dark"]{--gk-live-fill:#161a20}@media(prefers-color-scheme:dark){[data-gk-live-glass][data-appearance="auto"]{--gk-live-fill:#161a20}}}
+
+/* Native-component adapters consume only inherited tokens here. No control geometry, paint or DOM is applied by this marker. */
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){[data-gk-live-native]{--gk-live-fill:#f8fafd;--gk-live-tone-ramp:none}[data-gk-live-native="dark"]{--gk-live-fill:#161a20}@media(prefers-color-scheme:dark){[data-gk-live-native="auto"]{--gk-live-fill:#161a20}}}
+

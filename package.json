@@ -1,10 +1,11 @@
 {
   "name": "@tygann/glasskit",
-  "version": "0.2.5",
+  "version": "0.2.6-dev.15",
   "private": true,
   "type": "module",
   "sideEffects": [
-    "./src/fonts/index.css"
+    "./src/fonts/index.css",
+    "./src/live.css"
   ],
   "exports": {
     ".": {
@@ -27,7 +28,12 @@
     "./settings": {
       "types": "./src/settings.d.mts",
       "import": "./src/settings.mjs"
-    }
+    },
+    "./live": {
+      "types": "./src/live.d.mts",
+      "import": "./src/live.mjs"
+    },
+    "./live.css": "./src/live.css"
   },
   "files": [
     "src",
@@ -56,7 +62,9 @@
   "scripts": {
     "test": "node --test test/imports.test.mjs",
     "build": "vite build demo --config demo/vite.config.mjs",
-    "test:browser": "node --test --test-concurrency=1 test/browser.test.mjs test/theme-browser.test.mjs test/appearance-browser.test.mjs test/settings-browser.test.mjs test/header-icon-toolbar-browser.test.mjs test/header-actions-browser.test.mjs test/header-row-browser.test.mjs test/menu-profiles-browser.test.mjs"
+    "test:browser": "node --test --test-concurrency=1 test/browser.test.mjs test/theme-browser.test.mjs test/appearance-browser.test.mjs test/settings-browser.test.mjs test/header-icon-toolbar-browser.test.mjs test/header-actions-browser.test.mjs test/header-row-browser.test.mjs test/menu-profiles-browser.test.mjs test/live-material-browser.test.mjs",
+    "test:browser:stock": "node --test --test-concurrency=1 test/browser.test.mjs test/theme-browser.test.mjs test/appearance-browser.test.mjs test/settings-browser.test.mjs test/header-icon-toolbar-browser.test.mjs test/header-actions-browser.test.mjs test/header-row-browser.test.mjs test/menu-profiles-browser.test.mjs",
+    "test:browser:live": "node --test test/live-material-browser.test.mjs"
   },
   "devDependencies": {
     "react": "19.3.1",

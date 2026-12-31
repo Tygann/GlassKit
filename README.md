@@ -294,3 +294,53 @@ npm run test:browser
 The browser fixture bundles the actual pinned package and exercises the reviewed stock component gallery plus vanilla engine lifecycle with local fictional data, keyboard, mobile/landscape, dark/light and reduced motion. Its local-only diagnostic explicitly distinguishes genuine entered renderer surfaces from the upstream fallback. Chromium and compatible local WPE use their actual host engine; a Linux software WPE fallback is not a claim about physical Safari. Tyler independently verified the pure upstream source preview on desktop Firefox and physical iPhone Safari with its genuine indicator. That physical proof is for the preview, not every consumer or this separately packaged artifact.
 
 See [third-party notice](THIRD_PARTY.md) and [MIT license](licenses/moerat-MIT.txt). First-party copyright Tyler Keegan; public source, not an additional first-party license grant.
+
+## Experimental live-backdrop material (opt-in)
+
+For a live background Moerat cannot capture (for example a canvas whose pixels
+are unavailable or an iframe), GlassKit's separate experimental `live` entry
+uses browser-composited translucency and a cross-engine, bounded neutral face and tone treatment
+fitted against the bundled Moerat regular-glass material (10px frost, light/dark
+tone and saturation, wide inward top/bottom sheen and diffuse outer shadow
+without a discrete outline). The broad directional soft sheen is shared
+by circular controls, vertical groups, capsules and native popup faces. SVG backdrop URLs can parse
+without reliably painting in WebKit, so this uses only CSS filter functions.
+The translucent neutral tint caps dark highlights and lifts light shadows so
+labels remain readable even if a browser declines to filter an iframe.
+It does **not** provide true refraction, does not register any renderer surface,
+and never substitutes itself for standard Liquid Glass. Use only where needed.
+Keep the existing native geometry tokens for each role, and use the supplied
+button for real keyboard/touch interaction rather than layering a second face.
+
+```tsx
+import { GlassLiveToolbar, GlassLiveToolbarButton } from '@tygann/glasskit/live';
+import '@tygann/glasskit/live.css';
+import { glassControlThemes } from '@tygann/glasskit/theme';
+
+<GlassLiveToolbar appearance="light" orientation="vertical" aria-label="Map tools"
+  style={glassControlThemes.touchToolbar}>
+  <GlassLiveToolbarButton aria-label="Map style">…</GlassLiveToolbarButton>
+  <GlassLiveToolbarButton aria-label="Location" aria-pressed={tracking}>…</GlassLiveToolbarButton>
+</GlassLiveToolbar>
+```
+
+`GlassLiveSurface` provides the material for a custom semantic container.
+Set explicit `appearance` for app-level theme overrides; `auto` uses OS theme.
+The fallback is high-opacity if CSS backdrop filtering is unavailable; forced
+colors, reduced motion and reduced transparency have explicit treatments.
+This prerelease is an experimental Git pin only; it is not a stable release or
+an automatic promotion to existing consumers. Test on actual live content and
+supported browsers before wider adoption.
+
+For the experimental native-face adapters, importing `@tygann/glasskit/live.css`
+also exposes inherited `--gk-live-*` material tokens under
+`data-gk-live-native="light|dark|auto"`. This marker assigns tokens only,
+without changing geometry, semantics or paint on the host. Existing
+`data-gk-live-glass` controls still own their original material/geometry.
+
+Live Glass surfaces and native-face adapters share the same outer
+`--gk-live-depth`, broad inset `--gk-live-sheen` and directional
+`--gk-live-sheen-mask` tokens. Apply the mask only to the decorative inset
+sheen, never to the body, content or hit area. The smooth cap-to-side fade
+retains the broad highlight without a discrete stroke or dark hairline across
+map controls, buttons, capsules and popups. Stock Glass remains unchanged.
