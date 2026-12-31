@@ -331,3 +331,9 @@ colors, reduced motion and reduced transparency have explicit treatments.
 This prerelease is an experimental Git pin only; it is not a stable release or
 an automatic promotion to existing consumers. Test on actual live content and
 supported browsers before wider adoption.
+
+For the experimental native-face adapters, importing `@tygann/glasskit/live.css`
+also exposes inherited `--gk-live-*` material tokens under
+`data-gk-live-native="light|dark|auto"`. This marker assigns tokens only,
+without changing geometry, semantics or paint on the host. Existing
+`data-gk-live-glass` controls still own their original material/geometry.

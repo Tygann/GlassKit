@@ -165,3 +165,11 @@ test('semantic menu profiles opt into native content fit, preserving selection a
 });
 
 test('live material is isolated and explicitly exported, leaving normal upstream exports unchanged',async()=>{const live=await import('@tygann/glasskit/live');assert.deepEqual(Object.keys(live),['GlassLiveSurface','GlassLiveToolbar','GlassLiveToolbarButton']);assert.deepEqual(Object.keys(react),Object.keys(upstreamReact));const pkg=JSON.parse(fs.readFileSync(new URL('../package.json',import.meta.url),'utf8'));assert.equal(pkg.exports['./live.css'],'./src/live.css');const css=fs.readFileSync(new URL('../src/live.css',import.meta.url),'utf8');assert.match(css,/backdrop-filter:blur/);assert.match(css,/forced-colors:active/);assert.doesNotMatch(fs.readFileSync(new URL('../src/live.mjs',import.meta.url),'utf8'),/from '@moerat|createGlassScene|useGlassSurface/);});
+
+test('native live-material marker shares exact tokens without applying control geometry',()=>{
+ const css=fs.readFileSync(new URL('../src/live.css',import.meta.url),'utf8');
+ const tokens=css.match(/:is\(\[data-gk-live-glass\],\[data-gk-live-native\]\)\{([^}]+)\}/)?.[1];
+ assert.ok(tokens);assert.match(tokens,/--gk-live-fill:rgba\(248,248,248,\.55\)/);assert.match(tokens,/--gk-live-tone-ramp:blur\(10px\) saturate\(1\.2\)/);
+ assert.doesNotMatch(tokens,/(?:^|;)\s*(?:position|isolation|box-sizing|border-radius|background|backdrop-filter|box-shadow|color):/);
+ assert.match(css,/:is\(\[data-gk-live-glass\]\[data-appearance="dark"\],\[data-gk-live-native="dark"\]\)\{\s*--gk-live-ink:#f7f8fa;--gk-live-fill:rgba\(63,63,63,\.63\)/);
+});
