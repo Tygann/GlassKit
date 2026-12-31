@@ -1,6 +1,6 @@
 [data-gk-live-glass]{
-  --gk-live-fill:transparent; --gk-live-ink:#17202b;
-  --gk-live-tone-ramp:blur(10px) brightness(.49) contrast(.5) brightness(2) saturate(1.2);
+  --gk-live-fill:rgba(248,248,248,.55); --gk-live-ink:#17202b;
+  --gk-live-tone-ramp:blur(10px) saturate(1.2);
   --gk-live-bevel:rgba(255,255,255,.11);
   --gk-live-rim-top:rgba(255,255,255,.32);
   --gk-live-rim-bottom:rgba(255,255,255,.29);
@@ -11,23 +11,23 @@
   box-shadow:0 2px 5px rgba(7,21,30,.10),0 .5px 1px rgba(7,21,30,.14),inset 0 2px 4px var(--gk-live-bevel),inset 0 -2px 4px var(--gk-live-bevel);
 }
 [data-gk-live-glass][data-appearance="dark"]{
-  --gk-live-ink:#f7f8fa;
-  --gk-live-tone-ramp:blur(10px) brightness(2.04) contrast(.66) brightness(.65) saturate(1.6);
+  --gk-live-ink:#f7f8fa;--gk-live-fill:rgba(63,63,63,.63);
+  --gk-live-tone-ramp:blur(10px) saturate(2.2) brightness(1.6);
   --gk-live-bevel:rgba(240,250,255,.11);--gk-live-rim-top:rgba(245,252,255,.28);--gk-live-rim-bottom:rgba(235,251,255,.26);--gk-live-rim-side:rgba(0,0,0,.24);
   --gk-live-hover:rgba(255,255,255,.06);--gk-live-press:rgba(0,0,0,.14);
 }
 @media(prefers-color-scheme:dark){
   [data-gk-live-glass][data-appearance="auto"]{
-    --gk-live-ink:#f7f8fa;
-    --gk-live-tone-ramp:blur(10px) brightness(2.04) contrast(.66) brightness(.65) saturate(1.6);
+    --gk-live-ink:#f7f8fa;--gk-live-fill:rgba(63,63,63,.63);
+    --gk-live-tone-ramp:blur(10px) saturate(2.2) brightness(1.6);
     --gk-live-bevel:rgba(240,250,255,.11);--gk-live-rim-top:rgba(245,252,255,.28);--gk-live-rim-bottom:rgba(235,251,255,.26);--gk-live-rim-side:rgba(0,0,0,.24);
     --gk-live-hover:rgba(255,255,255,.06);--gk-live-press:rgba(0,0,0,.14);
   }
 }
-/* Use only browser-native supported filter functions. This bounded, piecewise
-   tone ramp fits Moerat's regular control tone on ordinary dark backgrounds,
-   caps bright highlights for readability, and behaves the same on all engines.
-   SVG backdrop URLs parse in WebKit but do not reliably paint. */
+/* The neutral, translucent face caps luminance even when a live source is
+   not filterable by the browser. Native blur/saturation/brightness refine the
+   stock-matched color where compositing is available. The base is never transparent
+   enough for icon contrast to depend on a browser actually painting its filter. */
 [data-gk-live-toolbar]{display:inline-flex;align-items:center;justify-content:center;padding:var(--lg-toolbar-padding,3px);gap:var(--lg-toolbar-gap,4px)}
 [data-gk-live-toolbar][data-orientation="vertical"]{flex-direction:column}
 [data-gk-live-glass][hidden],[data-gk-live-item][hidden]{display:none!important}
