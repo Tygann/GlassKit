@@ -36,3 +36,19 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit],['firefox',f
    await page.close();
  }}finally{await browser.close()}
 });
+
+// Keep the exact v13 depth width, fill, outer shadow and semantics. The sole
+// deliberate v14 change is a small reduction in directional inset alpha.
+for(const [name,engine] of [['chromium',chromium],['webkit',webkit],['firefox',firefox]])test(name+' refined Live Glass reduces only the inward sheen intensity',async()=>{
+ const css=await fs.readFile(new URL('../src/live.css',import.meta.url),'utf8');
+ const browser=await launchEngine(name,engine);
+ try{for(const appearance of ['light','dark'])for(const deviceScaleFactor of [1,2]){
+  const page=await browser.newPage({viewport:{width:400,height:300},deviceScaleFactor});
+  const prior=appearance==='dark'?'0 3px 9px rgba(7,21,30,.12),inset 0 2px 5px rgba(245,252,255,.19),inset 0 -2px 5px rgba(235,251,255,.17)':'0 3px 9px rgba(7,21,30,.12),inset 0 2px 5px rgba(255,255,255,.45),inset 0 -2px 5px rgba(255,255,255,.38)';
+  await page.setContent('<style>'+css+'body{margin:0}</style><iframe srcdoc="<body style=\'margin:0;background:#005b5e;height:100vh\'></body>" style="position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none"></iframe>'+[[44,44,22,22],[120,46,23,90],[140,84,24,162]].map(([w,h,r,y],i)=>[false,true].map(old=>'<div data-gk-live-glass data-appearance="'+appearance+'" aria-label="'+(old?'Prior':'Refined')+' '+i+'" style="position:absolute;left:'+(old?30:220)+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;border-radius:'+r+'px;'+(old?'--gk-live-depth:'+prior:'')+'"></div>').join('')).join(''));
+  await page.locator('iframe').contentFrame().locator('body').waitFor();await page.waitForTimeout(300);const png=await page.screenshot();
+  const pairs=await page.evaluate(async png=>{const i=new Image();i.src='data:image/png;base64,'+png;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);const get=(x,y)=>[...g.getImageData(Math.round(x*c.width/innerWidth),Math.round(y*c.height/innerHeight),1,1).data].slice(0,3);const y=a=>a[0]*.2126+a[1]*.7152+a[2]*.0722;return [0,1,2].map(j=>['Prior','Refined'].map(n=>{const e=document.querySelector('[aria-label="'+n+' '+j+'"]'),b=e.getBoundingClientRect(),x=b.x+b.width/2,cy=b.y+b.height/2,s=getComputedStyle(e),body=get(x,cy);return {body,profile:[0,.5,1,2,3,4,5,6].map(d=>y(get(x,b.y+d))-y(body)),geometry:[b.width,b.height],fill:s.backgroundColor,filter:s.backdropFilter||s.webkitBackdropFilter,shadow:s.boxShadow}}))},png.toString('base64'));
+  for(const [old,now] of pairs){const detail={appearance,deviceScaleFactor,old,now};const peak=Math.max(...now.profile),before=Math.max(...old.profile);assert.deepEqual(now.geometry,old.geometry);assert.equal(now.fill,old.fill);assert.equal(now.filter,old.filter);assert.ok(Math.max(...now.body.map((v,i)=>Math.abs(v-old.body[i])))<=2,JSON.stringify(detail));assert.ok(peak<before&&peak>=before*.70,JSON.stringify(detail));assert.ok(now.profile[3]>=peak*.30&&now.profile[4]>=peak*.18,JSON.stringify(detail));assert.equal(now.shadow.replace(/rgba\([^)]*\)/g,'rgba'),old.shadow.replace(/rgba\([^)]*\)/g,'rgba'));console.log('REFINED_SHEEN',JSON.stringify(detail))}
+  await page.close();
+ }}finally{await browser.close()}
+});
