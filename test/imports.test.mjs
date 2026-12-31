@@ -57,7 +57,7 @@ test('central desktop, body, standalone and demo-specific roles retain scoped ge
 test("optional search font is byte-identical, package-exported and licensed",()=>{
  const pkg=JSON.parse(fs.readFileSync(new URL("../package.json",import.meta.url),"utf8"));
  assert.equal(pkg.exports["./search-font.css"],"./src/fonts/index.css");
- assert.deepEqual(pkg.sideEffects,["./src/fonts/index.css"]);
+ assert.deepEqual(pkg.sideEffects,["./src/fonts/index.css","./src/live.css"]);
  const expected={"src/fonts/index.css": "85daf1376862aed7ef45155866b3f6fa42c17a9f4ab6d9d7c68c2f66e5c3b8e3", "licenses/inter-OFL.txt": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345", "src/fonts/files/inter-cyrillic-ext-wght-normal.woff2": "3dbdfc81234bd786067d769931f1d0906c68d28680f642b5a3f2de7b46abb0fe", "src/fonts/files/inter-cyrillic-wght-normal.woff2": "1edcfd00add24ab7d3d5615c581ebcfcb05f18490679092d25ed39551dba086c", "src/fonts/files/inter-greek-ext-wght-normal.woff2": "9f4d457df581f97116a801ebbb317f42fd18c15362ac63622dcd783d757de798", "src/fonts/files/inter-greek-wght-normal.woff2": "3200c2fa36ae1ea9bf3090889e9c3fb97cab4422df551400eb46c2dca3c93ae3", "src/fonts/files/inter-latin-ext-wght-normal.woff2": "8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110", "src/fonts/files/inter-latin-wght-normal.woff2": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90", "src/fonts/files/inter-vietnamese-wght-normal.woff2": "b3d4ae8f6a279afbc6693def1554dfdd725aa35e3fef0ded09e227c644a858be"};
  for(const [file,sha] of Object.entries(expected)){assert.equal(crypto.createHash("sha256").update(fs.readFileSync(new URL("../"+file,import.meta.url))).digest("hex"),sha,file)}
  const css=fs.readFileSync(new URL("../src/fonts/index.css",import.meta.url),"utf8");
@@ -163,3 +163,5 @@ test('semantic menu profiles opt into native content fit, preserving selection a
  assert.ok(Object.isFrozen(p));for(const profile of Object.values(p)){assert.ok(Object.isFrozen(profile));for(const style of Object.values(profile))assert.ok(Object.isFrozen(style));}
  assert.deepEqual(t.appearanceMenu,{'--lg-menu-width':'156px'});assert.ok(!Object.hasOwn(t.menu,'--lg-menu-width'));
 });
+
+test('live material is isolated and explicitly exported, leaving normal upstream exports unchanged',async()=>{const live=await import('@tygann/glasskit/live');assert.deepEqual(Object.keys(live),['GlassLiveSurface','GlassLiveToolbar','GlassLiveToolbarButton']);assert.deepEqual(Object.keys(react),Object.keys(upstreamReact));const pkg=JSON.parse(fs.readFileSync(new URL('../package.json',import.meta.url),'utf8'));assert.equal(pkg.exports['./live.css'],'./src/live.css');const css=fs.readFileSync(new URL('../src/live.css',import.meta.url),'utf8');assert.match(css,/backdrop-filter:blur/);assert.match(css,/forced-colors:active/);assert.doesNotMatch(fs.readFileSync(new URL('../src/live.mjs',import.meta.url),'utf8'),/from '@moerat|createGlassScene|useGlassSurface/);});

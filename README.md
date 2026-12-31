@@ -294,3 +294,33 @@ npm run test:browser
 The browser fixture bundles the actual pinned package and exercises the reviewed stock component gallery plus vanilla engine lifecycle with local fictional data, keyboard, mobile/landscape, dark/light and reduced motion. Its local-only diagnostic explicitly distinguishes genuine entered renderer surfaces from the upstream fallback. Chromium and compatible local WPE use their actual host engine; a Linux software WPE fallback is not a claim about physical Safari. Tyler independently verified the pure upstream source preview on desktop Firefox and physical iPhone Safari with its genuine indicator. That physical proof is for the preview, not every consumer or this separately packaged artifact.
 
 See [third-party notice](THIRD_PARTY.md) and [MIT license](licenses/moerat-MIT.txt). First-party copyright Tyler Keegan; public source, not an additional first-party license grant.
+
+## Experimental live-backdrop material (opt-in)
+
+For a live background Moerat cannot capture (for example a canvas whose pixels
+are unavailable or an iframe), GlassKit's separate experimental `live` entry
+uses the browser compositor for translucency, with a thin directional rim.
+It does **not** provide true refraction, does not register any renderer surface,
+and never substitutes itself for standard Liquid Glass. Use only where needed.
+Keep the existing native geometry tokens for each role, and use the supplied
+button for real keyboard/touch interaction rather than layering a second face.
+
+```tsx
+import { GlassLiveToolbar, GlassLiveToolbarButton } from '@tygann/glasskit/live';
+import '@tygann/glasskit/live.css';
+import { glassControlThemes } from '@tygann/glasskit/theme';
+
+<GlassLiveToolbar appearance="light" orientation="vertical" aria-label="Map tools"
+  style={glassControlThemes.touchToolbar}>
+  <GlassLiveToolbarButton aria-label="Map style">…</GlassLiveToolbarButton>
+  <GlassLiveToolbarButton aria-label="Location" aria-pressed={tracking}>…</GlassLiveToolbarButton>
+</GlassLiveToolbar>
+```
+
+`GlassLiveSurface` provides the material for a custom semantic container.
+Set explicit `appearance` for app-level theme overrides; `auto` uses OS theme.
+The fallback is high-opacity if CSS backdrop filtering is unavailable; forced
+colors, reduced motion and reduced transparency have explicit treatments.
+This prerelease is an experimental Git pin only; it is not a stable release or
+an automatic promotion to existing consumers. Test on actual live content and
+supported browsers before wider adoption.
