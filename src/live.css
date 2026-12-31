@@ -1,20 +1,24 @@
 [data-gk-live-glass]{
   --gk-live-fill:rgba(248,250,253,.57); --gk-live-ink:#17202b;
-  --gk-live-rim:rgba(255,255,255,.85); --gk-live-edge-dark:rgba(20,37,48,.19);
+  --gk-live-bevel-top:rgba(255,255,255,.65); --gk-live-bevel-bottom:rgba(255,255,255,.38);
+  --gk-live-bevel-light:rgba(255,255,255,.26); --gk-live-bevel-shade:rgba(25,40,52,.25);
+  --gk-live-rim-highlight:rgba(255,255,255,.68); --gk-live-rim-soft:rgba(255,255,255,.10);
+  --gk-live-rim-shade:rgba(0,0,0,.11); --gk-live-rim-return:rgba(255,255,255,.32); --gk-live-rim-end:rgba(255,255,255,.55);
   --gk-live-hover:rgba(255,255,255,.47); --gk-live-press:rgba(0,30,60,.13);
   position:relative; box-sizing:border-box; border-radius:999px;
   color:var(--gk-live-ink); background:var(--gk-live-fill);
   -webkit-backdrop-filter:blur(17px) saturate(1.35);backdrop-filter:blur(17px) saturate(1.35);
-  box-shadow:0 4px 11px rgba(4,20,35,.16),0 1px 2px rgba(4,20,35,.12),inset 0 1px 0 var(--gk-live-rim),inset 0 -1px 0 var(--gk-live-edge-dark),inset 1px 0 0 rgba(255,255,255,.26),inset -1px 0 0 rgba(255,255,255,.21);
+  box-shadow:0 4px 10px rgba(7,21,30,.18),0 1px 2px rgba(7,21,30,.10),inset 0 2px 4px var(--gk-live-bevel-top),inset 0 -1.75px 3.5px var(--gk-live-bevel-bottom),inset 0 0 6px var(--gk-live-bevel-light),inset 1.5px 0 4px var(--gk-live-bevel-shade);
 }
-[data-gk-live-glass][data-appearance="dark"]{--gk-live-fill:rgba(22,26,32,.55);--gk-live-ink:#f7f8fa;--gk-live-rim:rgba(240,250,255,.28);--gk-live-edge-dark:rgba(0,0,0,.55);--gk-live-hover:rgba(255,255,255,.16);--gk-live-press:rgba(255,255,255,.24)}
-@media(prefers-color-scheme:dark){[data-gk-live-glass][data-appearance="auto"]{--gk-live-fill:rgba(22,26,32,.55);--gk-live-ink:#f7f8fa;--gk-live-rim:rgba(240,250,255,.28);--gk-live-edge-dark:rgba(0,0,0,.55);--gk-live-hover:rgba(255,255,255,.16);--gk-live-press:rgba(255,255,255,.24)}}
+[data-gk-live-glass][data-appearance="dark"]{--gk-live-fill:rgba(22,26,32,.55);--gk-live-ink:#f7f8fa;--gk-live-bevel-top:rgba(240,250,255,.38);--gk-live-bevel-bottom:rgba(230,247,255,.25);--gk-live-bevel-light:rgba(220,240,255,.13);--gk-live-bevel-shade:rgba(0,0,0,.36);--gk-live-rim-highlight:rgba(245,252,255,.50);--gk-live-rim-soft:rgba(245,252,255,.10);--gk-live-rim-shade:rgba(0,0,0,.24);--gk-live-rim-return:rgba(235,251,255,.25);--gk-live-rim-end:rgba(245,252,255,.43);--gk-live-hover:rgba(255,255,255,.16);--gk-live-press:rgba(255,255,255,.24)}
+@media(prefers-color-scheme:dark){[data-gk-live-glass][data-appearance="auto"]{--gk-live-fill:rgba(22,26,32,.55);--gk-live-ink:#f7f8fa;--gk-live-bevel-top:rgba(240,250,255,.38);--gk-live-bevel-bottom:rgba(230,247,255,.25);--gk-live-bevel-light:rgba(220,240,255,.13);--gk-live-bevel-shade:rgba(0,0,0,.36);--gk-live-rim-highlight:rgba(245,252,255,.50);--gk-live-rim-soft:rgba(245,252,255,.10);--gk-live-rim-shade:rgba(0,0,0,.24);--gk-live-rim-return:rgba(235,251,255,.25);--gk-live-rim-end:rgba(245,252,255,.43);--gk-live-hover:rgba(255,255,255,.16);--gk-live-press:rgba(255,255,255,.24)}}
 
 [data-gk-live-toolbar]{display:inline-flex;align-items:center;justify-content:center;padding:var(--lg-toolbar-padding,3px);gap:var(--lg-toolbar-gap,4px)}
 [data-gk-live-toolbar][data-orientation="vertical"]{flex-direction:column}
 [data-gk-live-glass][hidden],[data-gk-live-item][hidden]{display:none!important}
-/* A single thin, directionally lit edge: gradient exists only at the perimeter. */
-[data-gk-live-glass]::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(145deg,rgba(255,255,255,.60),rgba(255,255,255,.13) 29%,rgba(0,0,0,.08) 46%,rgba(255,255,255,.35) 70%,rgba(255,255,255,.08));-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;}
+/* Rounded optical edge: the soft inset bevel shades inward, the narrow directional
+   rim supplies specular accents. The backdrop stays in the browser compositor. */
+[data-gk-live-glass]::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:linear-gradient(142deg,var(--gk-live-rim-highlight),var(--gk-live-rim-soft) 27%,var(--gk-live-rim-shade) 49%,var(--gk-live-rim-return) 72%,var(--gk-live-rim-end));-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;}
 [data-gk-live-item]{appearance:none;-webkit-appearance:none;position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--lg-toolbar-item-size,22px);height:var(--lg-toolbar-item-size,22px);min-width:var(--lg-toolbar-item-size,22px);border:0;padding:0;margin:0;background:transparent;border-radius:999px;color:inherit;cursor:pointer;font:inherit;transition:background-color .14s ease,transform .14s ease;touch-action:manipulation;}
 @media(hover:hover){[data-gk-live-item]:not(:disabled):hover{background:var(--gk-live-hover)}}
 [data-gk-live-item]:not(:disabled):active{background:var(--gk-live-press);transform:scale(.96)}
