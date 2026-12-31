@@ -301,9 +301,9 @@ For a live background Moerat cannot capture (for example a canvas whose pixels
 are unavailable or an iframe), GlassKit's separate experimental `live` entry
 uses browser-composited translucency and a cross-engine, bounded neutral face and tone treatment
 fitted against the bundled Moerat regular-glass material (10px frost, light/dark
-tone and saturation, concentrated top/bottom highlights, transparent sides, and a diffuse shadow
-without a distinct dark outline). Vertical groups scale the highlight to the cap radius rather
-than the full height. SVG backdrop URLs can parse
+tone and saturation, wide inward top/bottom sheen and diffuse outer shadow
+without a discrete outline). The broad directional soft sheen is shared
+by circular controls, vertical groups, capsules and native popup faces. SVG backdrop URLs can parse
 without reliably painting in WebKit, so this uses only CSS filter functions.
 The translucent neutral tint caps dark highlights and lifts light shadows so
 labels remain readable even if a browser declines to filter an iframe.
@@ -338,6 +338,7 @@ also exposes inherited `--gk-live-*` material tokens under
 without changing geometry, semantics or paint on the host. Existing
 `data-gk-live-glass` controls still own their original material/geometry.
 
-Native-face adapters may consume `--gk-live-native-depth` as their single
-soft outer/inset shadow. It provides a broad directional sheen (no discrete
-cap stroke or dark hairline) without changing the existing map surface.
+Live Glass surfaces and native-face adapters consume the same
+`--gk-live-depth` token as their single soft outer/inset shadow. This provides
+a broad directional sheen (no discrete cap stroke or dark hairline) across
+map controls, buttons, capsules and popups. Stock Glass remains unchanged.
