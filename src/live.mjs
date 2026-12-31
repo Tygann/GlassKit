@@ -1,11 +1,32 @@
 'use client';
-import { createElement } from 'react';
+import { createElement, useId } from 'react';
+
+// The regular-control tone curve is derived from the bundled MIT-licensed
+// Moerat material defaults (0.1.0-ba3c57d7): frost 10, Rec.709 luma,
+// lift + luma*(gain - curve*luma) - luma, then chroma saturation.
+// A shifted delta avoids clipping negative values before the arithmetic sum.
+// No screen/canvas reads or worker registration: the browser applies it.
+const LUMA_MATRIX = '.2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0';
+const TONE = { light:{lift:128/255,gain:.55,curve:.06,saturation:1.2},dark:{lift:30/255,gain:.83,curve:.405,saturation:1.3} };
+function toneFilter(id,appearance){
+ const {lift,gain,curve,saturation}=TONE[appearance];
+ const tableValues=Array.from({length:33},(_,i)=>{const x=i/32;return Math.max(0,Math.min(1,.5+lift+(gain-1)*x-curve*x*x)).toFixed(6)}).join(' ');
+ return createElement('filter',{id,colorInterpolationFilters:'sRGB',x:'-50%',y:'-50%',width:'200%',height:'200%'},
+  createElement('feColorMatrix',{in:'SourceGraphic',type:'matrix',values:LUMA_MATRIX,result:'luma'}),
+  createElement('feComponentTransfer',{in:'luma',result:'delta'},...['R','G','B'].map(channel=>createElement('feFunc'+channel,{key:channel,type:'table',tableValues}))),
+  createElement('feComposite',{in:'SourceGraphic',in2:'delta',operator:'arithmetic',k2:1,k3:1,k4:-.5,result:'toned'}),
+  createElement('feColorMatrix',{in:'toned',type:'saturate',values:saturation}));
+}
+function toneDefs(light,dark){
+ return createElement('svg',{'data-gk-live-tone-defs':'','aria-hidden':true,focusable:'false',width:0,height:0,style:{position:'absolute',pointerEvents:'none',overflow:'hidden'}},createElement('defs',null,toneFilter(light,'light'),toneFilter(dark,'dark')));
+}
 
 // Explicitly browser-composited material for visual sources the Moerat renderer
 // cannot reliably capture. This entry never registers surfaces or creates a
 // scene/canvas. Normal GlassKit exports remain exact upstream controls.
 export function GlassLiveSurface({appearance='auto',radius='capsule',as='div',style,children,...props}){
- return createElement(as,{...props,'data-gk-live-glass':'','data-appearance':appearance,style:{borderRadius:radius==='capsule'?'999px':radius===undefined?undefined:radius,...style}},children);
+ const id=useId().replace(/[^a-zA-Z0-9_-]/g,'-'),light='gk-live-tone-light-'+id,dark='gk-live-tone-dark-'+id;
+ return createElement(as,{...props,'data-gk-live-glass':'','data-appearance':appearance,style:{borderRadius:radius==='capsule'?'999px':radius===undefined?undefined:radius,'--gk-live-tone-light':`url("#${light}")`,'--gk-live-tone-dark':`url("#${dark}")`,...style}},toneDefs(light,dark),children);
 }
 export function GlassLiveToolbar({orientation='horizontal',appearance='auto',radius='capsule',children,onKeyDown,...props}){
  function navigate(event){

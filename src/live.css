@@ -1,25 +1,41 @@
 [data-gk-live-glass]{
-  --gk-live-fill:rgba(248,250,253,.57); --gk-live-ink:#17202b;
-  --gk-live-bevel-top:rgba(255,255,255,.65); --gk-live-bevel-bottom:rgba(255,255,255,.38);
-  --gk-live-bevel-light:rgba(255,255,255,.26); --gk-live-bevel-shade:rgba(25,40,52,.25);
-  --gk-live-rim-highlight:rgba(255,255,255,.68); --gk-live-rim-soft:rgba(255,255,255,.10);
-  --gk-live-rim-shade:rgba(0,0,0,.11); --gk-live-rim-return:rgba(255,255,255,.32); --gk-live-rim-end:rgba(255,255,255,.55);
-  --gk-live-hover:rgba(255,255,255,.47); --gk-live-press:rgba(0,30,60,.13);
-  position:relative; box-sizing:border-box; border-radius:999px;
-  color:var(--gk-live-ink); background:var(--gk-live-fill);
-  -webkit-backdrop-filter:blur(17px) saturate(1.35);backdrop-filter:blur(17px) saturate(1.35);
-  box-shadow:0 4px 10px rgba(7,21,30,.18),0 1px 2px rgba(7,21,30,.10),inset 0 2px 4px var(--gk-live-bevel-top),inset 0 -1.75px 3.5px var(--gk-live-bevel-bottom),inset 0 0 6px var(--gk-live-bevel-light),inset 1.5px 0 4px var(--gk-live-bevel-shade);
+  --gk-live-fill:transparent; --gk-live-ink:#17202b;
+  --gk-live-tone:var(--gk-live-tone-light);
+  --gk-live-linear:blur(10px) brightness(.49) contrast(.5) brightness(2) saturate(1.2);
+  --gk-live-bevel:rgba(255,255,255,.11);
+  --gk-live-rim-top:rgba(255,255,255,.32);
+  --gk-live-rim-bottom:rgba(255,255,255,.29);
+  --gk-live-rim-side:rgba(0,0,0,.15);
+  --gk-live-hover:rgba(255,255,255,.22);--gk-live-press:rgba(0,30,60,.10);
+  position:relative;box-sizing:border-box;border-radius:999px;color:var(--gk-live-ink);background:var(--gk-live-fill);
+  -webkit-backdrop-filter:var(--gk-live-linear);backdrop-filter:var(--gk-live-linear);
+  box-shadow:0 2px 5px rgba(7,21,30,.10),0 .5px 1px rgba(7,21,30,.14),inset 0 2px 4px var(--gk-live-bevel),inset 0 -2px 4px var(--gk-live-bevel);
 }
-[data-gk-live-glass][data-appearance="dark"]{--gk-live-fill:rgba(22,26,32,.55);--gk-live-ink:#f7f8fa;--gk-live-bevel-top:rgba(240,250,255,.38);--gk-live-bevel-bottom:rgba(230,247,255,.25);--gk-live-bevel-light:rgba(220,240,255,.13);--gk-live-bevel-shade:rgba(0,0,0,.36);--gk-live-rim-highlight:rgba(245,252,255,.50);--gk-live-rim-soft:rgba(245,252,255,.10);--gk-live-rim-shade:rgba(0,0,0,.24);--gk-live-rim-return:rgba(235,251,255,.25);--gk-live-rim-end:rgba(245,252,255,.43);--gk-live-hover:rgba(255,255,255,.16);--gk-live-press:rgba(255,255,255,.24)}
-@media(prefers-color-scheme:dark){[data-gk-live-glass][data-appearance="auto"]{--gk-live-fill:rgba(22,26,32,.55);--gk-live-ink:#f7f8fa;--gk-live-bevel-top:rgba(240,250,255,.38);--gk-live-bevel-bottom:rgba(230,247,255,.25);--gk-live-bevel-light:rgba(220,240,255,.13);--gk-live-bevel-shade:rgba(0,0,0,.36);--gk-live-rim-highlight:rgba(245,252,255,.50);--gk-live-rim-soft:rgba(245,252,255,.10);--gk-live-rim-shade:rgba(0,0,0,.24);--gk-live-rim-return:rgba(235,251,255,.25);--gk-live-rim-end:rgba(245,252,255,.43);--gk-live-hover:rgba(255,255,255,.16);--gk-live-press:rgba(255,255,255,.24)}}
-
+[data-gk-live-glass][data-appearance="dark"]{
+  --gk-live-ink:#f7f8fa;--gk-live-tone:var(--gk-live-tone-dark);
+  --gk-live-linear:blur(10px) brightness(.55) contrast(.72) saturate(1.3);
+  --gk-live-bevel:rgba(240,250,255,.11);--gk-live-rim-top:rgba(245,252,255,.28);--gk-live-rim-bottom:rgba(235,251,255,.26);--gk-live-rim-side:rgba(0,0,0,.24);
+  --gk-live-hover:rgba(255,255,255,.06);--gk-live-press:rgba(0,0,0,.14);
+}
+@media(prefers-color-scheme:dark){
+  [data-gk-live-glass][data-appearance="auto"]{
+    --gk-live-ink:#f7f8fa;--gk-live-tone:var(--gk-live-tone-dark);
+    --gk-live-linear:blur(10px) brightness(.55) contrast(.72) saturate(1.3);
+    --gk-live-bevel:rgba(240,250,255,.11);--gk-live-rim-top:rgba(245,252,255,.28);--gk-live-rim-bottom:rgba(235,251,255,.26);--gk-live-rim-side:rgba(0,0,0,.24);
+    --gk-live-hover:rgba(255,255,255,.06);--gk-live-press:rgba(0,0,0,.14);
+  }
+}
+/* The exact regular-glass luminance curve can run in browsers supporting SVG
+   backdrop filters. Others retain the bounded, color-preserving linear path. */
+@supports (backdrop-filter:url("#gk-live-tone")){
+  [data-gk-live-glass]{backdrop-filter:var(--gk-live-tone) blur(10px)}
+}
 [data-gk-live-toolbar]{display:inline-flex;align-items:center;justify-content:center;padding:var(--lg-toolbar-padding,3px);gap:var(--lg-toolbar-gap,4px)}
 [data-gk-live-toolbar][data-orientation="vertical"]{flex-direction:column}
 [data-gk-live-glass][hidden],[data-gk-live-item][hidden]{display:none!important}
-/* Rounded optical edge: the soft inset bevel shades inward, the narrow directional
-   rim supplies specular accents. The backdrop stays in the browser compositor. */
-[data-gk-live-glass]::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:linear-gradient(142deg,var(--gk-live-rim-highlight),var(--gk-live-rim-soft) 27%,var(--gk-live-rim-shade) 49%,var(--gk-live-rim-return) 72%,var(--gk-live-rim-end));-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;}
-[data-gk-live-item]{appearance:none;-webkit-appearance:none;position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--lg-toolbar-item-size,22px);height:var(--lg-toolbar-item-size,22px);min-width:var(--lg-toolbar-item-size,22px);border:0;padding:0;margin:0;background:transparent;border-radius:999px;color:inherit;cursor:pointer;font:inherit;transition:background-color .14s ease,transform .14s ease;touch-action:manipulation;}
+/* Light straight above: bright top and bottom, restrained dark flanks. */
+[data-gk-live-glass]::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(180deg,var(--gk-live-rim-top),rgba(255,255,255,.06) 23%,var(--gk-live-rim-side) 43%,var(--gk-live-rim-side) 57%,rgba(255,255,255,.06) 77%,var(--gk-live-rim-bottom));-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
+[data-gk-live-item]{appearance:none;-webkit-appearance:none;position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--lg-toolbar-item-size,22px);height:var(--lg-toolbar-item-size,22px);min-width:var(--lg-toolbar-item-size,22px);border:0;padding:0;margin:0;background:transparent;border-radius:999px;color:inherit;cursor:pointer;font:inherit;transition:background-color .14s ease,transform .14s ease;touch-action:manipulation}
 @media(hover:hover){[data-gk-live-item]:not(:disabled):hover{background:var(--gk-live-hover)}}
 [data-gk-live-item]:not(:disabled):active{background:var(--gk-live-press);transform:scale(.96)}
 [data-gk-live-item]:focus-visible{outline:2px solid Highlight;outline-offset:-3px}
@@ -27,8 +43,11 @@
 [data-gk-live-glass][data-appearance="dark"] [data-gk-live-item][aria-pressed="true"]{color:#83c4ff;background:rgba(0,0,0,.38)}
 @media(prefers-color-scheme:dark){[data-gk-live-glass][data-appearance="auto"] [data-gk-live-item][aria-pressed="true"]{color:#83c4ff;background:rgba(0,0,0,.38)}}
 [data-gk-live-item]:disabled{opacity:.45;cursor:default}
-@supports not (backdrop-filter:blur(1px)) { @supports not (-webkit-backdrop-filter:blur(1px)){[data-gk-live-glass]{--gk-live-fill:rgba(248,250,253,.91)}[data-gk-live-glass][data-appearance="dark"]{--gk-live-fill:rgba(22,26,32,.91)}@media(prefers-color-scheme:dark){[data-gk-live-glass][data-appearance="auto"]{--gk-live-fill:rgba(22,26,32,.91)}}}}
+@supports not (backdrop-filter:blur(1px)){@supports not (-webkit-backdrop-filter:blur(1px)){
+  [data-gk-live-glass]{--gk-live-fill:rgba(248,250,253,.91)}
+  [data-gk-live-glass][data-appearance="dark"]{--gk-live-fill:rgba(22,26,32,.91)}
+  @media(prefers-color-scheme:dark){[data-gk-live-glass][data-appearance="auto"]{--gk-live-fill:rgba(22,26,32,.91)}}
+}}
 @media(prefers-reduced-motion:reduce){[data-gk-live-item]{transition:none;transform:none!important}}
 @media(forced-colors:active){[data-gk-live-glass]{background:Canvas;color:CanvasText;outline:1px solid CanvasText;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}[data-gk-live-glass]::before{display:none}[data-gk-live-item][aria-pressed="true"]{background:Highlight;color:HighlightText;forced-color-adjust:none}[data-gk-live-item]:disabled{color:GrayText;opacity:1}}
-
 @media(prefers-reduced-transparency:reduce){[data-gk-live-glass]{backdrop-filter:none;-webkit-backdrop-filter:none;--gk-live-fill:#f8fafd}[data-gk-live-glass][data-appearance="dark"]{--gk-live-fill:#161a20}@media(prefers-color-scheme:dark){[data-gk-live-glass][data-appearance="auto"]{--gk-live-fill:#161a20}}}
