@@ -1,6 +1,6 @@
 {
   "name": "@tygann/glasskit",
-  "version": "0.2.6-dev.4",
+  "version": "0.2.6-dev.5",
   "private": true,
   "type": "module",
   "sideEffects": [

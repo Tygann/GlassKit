@@ -303,7 +303,8 @@ uses the browser compositor for translucency and the bundled regular-glass
 brightness curve (10px frost, Rec.709 luminance, light/dark lift/gain/curve and
 saturation), with subtle top/bottom highlights. Browser SVG backdrop filters
 apply the tone without reading the live content; browsers without support for
-that filter use a bounded CSS linear color transform.
+that filter use a bounded CSS linear color transform. Dark tone compresses
+bright highlights further where fixed white icon labels need contrast.
 It does **not** provide true refraction, does not register any renderer surface,
 and never substitutes itself for standard Liquid Glass. Use only where needed.
 Keep the existing native geometry tokens for each role, and use the supplied

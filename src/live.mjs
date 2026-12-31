@@ -10,7 +10,15 @@ const LUMA_MATRIX = '.2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .07
 const TONE = { light:{lift:128/255,gain:.55,curve:.06,saturation:1.2},dark:{lift:30/255,gain:.83,curve:.405,saturation:1.3} };
 function toneFilter(id,appearance){
  const {lift,gain,curve,saturation}=TONE[appearance];
- const tableValues=Array.from({length:33},(_,i)=>{const x=i/32;return Math.max(0,Math.min(1,.5+lift+(gain-1)*x-curve*x*x)).toFixed(6)}).join(' ');
+ const tableValues=Array.from({length:33},(_,i)=>{
+  const x=i/32;
+  // A fixed white label cannot use the renderer's sampled tone switch.
+  // Preserve the measured dark panel/ordinary map curve and tame only bright
+  // saturated highlights so the native map glyph remains readable.
+  const t=Math.max(0,Math.min(1,(x-.28)/.34));
+  const readability=appearance==='dark'?.10*t*t*(3-2*t):0;
+  return Math.max(0,Math.min(1,.5+lift+(gain-1)*x-curve*x*x-readability)).toFixed(6);
+ }).join(' ');
  return createElement('filter',{id,colorInterpolationFilters:'sRGB',x:'-50%',y:'-50%',width:'200%',height:'200%'},
   createElement('feColorMatrix',{in:'SourceGraphic',type:'matrix',values:LUMA_MATRIX,result:'luma'}),
   createElement('feComponentTransfer',{in:'luma',result:'delta'},...['R','G','B'].map(channel=>createElement('feFunc'+channel,{key:channel,type:'table',tableValues}))),
