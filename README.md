@@ -299,12 +299,11 @@ See [third-party notice](THIRD_PARTY.md) and [MIT license](licenses/moerat-MIT.t
 
 For a live background Moerat cannot capture (for example a canvas whose pixels
 are unavailable or an iframe), GlassKit's separate experimental `live` entry
-uses the browser compositor for translucency and the bundled regular-glass
-brightness curve (10px frost, Rec.709 luminance, light/dark lift/gain/curve and
-saturation), with subtle top/bottom highlights. Browser SVG backdrop filters
-apply the tone without reading the live content; browsers without support for
-that filter use a bounded CSS linear color transform. Dark tone compresses
-bright highlights further where fixed white icon labels need contrast.
+uses browser-composited translucency and a cross-engine, bounded tone ramp
+fitted against the bundled Moerat regular-glass material (10px frost, light/dark
+tone and saturation, subtle top/bottom highlights). SVG backdrop URLs can parse
+without reliably painting in WebKit, so this uses only CSS filter functions.
+Dark highlights are compressed so fixed white labels remain readable.
 It does **not** provide true refraction, does not register any renderer surface,
 and never substitutes itself for standard Liquid Glass. Use only where needed.
 Keep the existing native geometry tokens for each role, and use the supplied

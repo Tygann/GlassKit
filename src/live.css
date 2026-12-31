@@ -1,35 +1,33 @@
 [data-gk-live-glass]{
   --gk-live-fill:transparent; --gk-live-ink:#17202b;
-  --gk-live-tone:var(--gk-live-tone-light);
-  --gk-live-linear:blur(10px) brightness(.49) contrast(.5) brightness(2) saturate(1.2);
+  --gk-live-tone-ramp:blur(10px) brightness(.49) contrast(.5) brightness(2) saturate(1.2);
   --gk-live-bevel:rgba(255,255,255,.11);
   --gk-live-rim-top:rgba(255,255,255,.32);
   --gk-live-rim-bottom:rgba(255,255,255,.29);
   --gk-live-rim-side:rgba(0,0,0,.15);
   --gk-live-hover:rgba(255,255,255,.22);--gk-live-press:rgba(0,30,60,.10);
   position:relative;box-sizing:border-box;border-radius:999px;color:var(--gk-live-ink);background:var(--gk-live-fill);
-  -webkit-backdrop-filter:var(--gk-live-linear);backdrop-filter:var(--gk-live-linear);
+  -webkit-backdrop-filter:var(--gk-live-tone-ramp);backdrop-filter:var(--gk-live-tone-ramp);
   box-shadow:0 2px 5px rgba(7,21,30,.10),0 .5px 1px rgba(7,21,30,.14),inset 0 2px 4px var(--gk-live-bevel),inset 0 -2px 4px var(--gk-live-bevel);
 }
 [data-gk-live-glass][data-appearance="dark"]{
-  --gk-live-ink:#f7f8fa;--gk-live-tone:var(--gk-live-tone-dark);
-  --gk-live-linear:blur(10px) brightness(.55) contrast(.72) saturate(1.3);
+  --gk-live-ink:#f7f8fa;
+  --gk-live-tone-ramp:blur(10px) brightness(2.04) contrast(.66) brightness(.65) saturate(1.6);
   --gk-live-bevel:rgba(240,250,255,.11);--gk-live-rim-top:rgba(245,252,255,.28);--gk-live-rim-bottom:rgba(235,251,255,.26);--gk-live-rim-side:rgba(0,0,0,.24);
   --gk-live-hover:rgba(255,255,255,.06);--gk-live-press:rgba(0,0,0,.14);
 }
 @media(prefers-color-scheme:dark){
   [data-gk-live-glass][data-appearance="auto"]{
-    --gk-live-ink:#f7f8fa;--gk-live-tone:var(--gk-live-tone-dark);
-    --gk-live-linear:blur(10px) brightness(.55) contrast(.72) saturate(1.3);
+    --gk-live-ink:#f7f8fa;
+    --gk-live-tone-ramp:blur(10px) brightness(2.04) contrast(.66) brightness(.65) saturate(1.6);
     --gk-live-bevel:rgba(240,250,255,.11);--gk-live-rim-top:rgba(245,252,255,.28);--gk-live-rim-bottom:rgba(235,251,255,.26);--gk-live-rim-side:rgba(0,0,0,.24);
     --gk-live-hover:rgba(255,255,255,.06);--gk-live-press:rgba(0,0,0,.14);
   }
 }
-/* The exact regular-glass luminance curve can run in browsers supporting SVG
-   backdrop filters. Others retain the bounded, color-preserving linear path. */
-@supports (backdrop-filter:url("#gk-live-tone")){
-  [data-gk-live-glass]{backdrop-filter:var(--gk-live-tone) blur(10px)}
-}
+/* Use only browser-native supported filter functions. This bounded, piecewise
+   tone ramp fits Moerat's regular control tone on ordinary dark backgrounds,
+   caps bright highlights for readability, and behaves the same on all engines.
+   SVG backdrop URLs parse in WebKit but do not reliably paint. */
 [data-gk-live-toolbar]{display:inline-flex;align-items:center;justify-content:center;padding:var(--lg-toolbar-padding,3px);gap:var(--lg-toolbar-gap,4px)}
 [data-gk-live-toolbar][data-orientation="vertical"]{flex-direction:column}
 [data-gk-live-glass][hidden],[data-gk-live-item][hidden]{display:none!important}
